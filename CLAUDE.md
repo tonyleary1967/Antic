@@ -1,0 +1,399 @@
+# Antic (formerly Tacheter)
+
+Antic (renamed from Tacheter on 2026-12-04) is the business forecasting and scenario-modelling tool, first built for the business Tache. Older notes below still say Tacheter. It is an Excel workbook with VBA.
+
+## How the workbook is built
+- Data is held in Excel Tables (ListObjects) with data validation, fully normalised: one-to-many relationships, and many-to-many through junction tables.
+- Main entities: Customers, Suppliers, Products, Orders (header) and OrderLines. Orders carry a Scenario field (Budget, Forecast or Actual) and a Version field (for example "FC Q3-26").
+- VBA is used only for entry forms (UserForms) and for changing modelling parameters.
+- The model simulates business performance from order data plus user parameters (selling price, debtor days, creditor days, cost scaling and so on) across scenarios.
+
+## Rules for code in this project
+- **VBA must run on Mac Excel as well as Windows.** Don't use `Scripting.Dictionary`, `VBScript.RegExp`, `Scripting.FileSystemObject`, ActiveX controls or Windows API declares. Use Collections (see `vba/CollectionHelpers.bas`), or wrap Windows-only code in `#If Mac Then ... #Else ... #End If`.
+- **Dates are UK (dd/mm/yyyy).** Parse typed dates with `DateSerial` (see `ParseUKDate`). Write real Date values to cells, never date text. Don't use US date literals such as `#11/05/2026#`.
+- Refer to table columns by header name (`tbl.ListColumns("Qty").Index`), not by position.
+- Read tables into arrays for speed (`tbl.DataBodyRange.Value`). Don't loop over cells.
+- Don't overwrite calculated (formula) columns when adding rows. Write only the value columns.
+- Put user-defined `Type`s as `Public` in a standard module.
+
+## Plans and decisions
+- 2026-11-26: the order entry dialog was redesigned; see `docs/order-entry-redesign.md`.
+- 2026-11-28: a web interface is being considered: an **Office Add-in** (HTML/JS task pane or dialog using Office.js) that writes straight into the existing Excel tables and works on Windows, Mac and Excel on the web. The plan is to build the Order entry screen first as a prototype alongside the existing UserForms. Office.js can't call VBA macros directly.
+- 2026-11-27: the brief (`docs/Tacheter brief for Claude.docx`) and a stripped workbook (`docs/TACHE TOOL V10_FOR CLAUDE.xlsm`) arrived. The brief asks for a web/browser UI for data entry, and Windows and Mac with no loss of function. Focus first on entry of entities, contracts, products, business parameters and orders; analysis and reporting come later. The review of the workbook is in `docs/workbook-review-v10.md`.
+
+- 2026-11-29: menu groups, user roles and sign-in, built and browser-tested in `addin/src/js/access.js`:
+  - **Menu:** `T.GROUPS` and `T.MENU` (each item has a group, and `form` for data-entry screens). The home screen shows collapsible groups: Trading data, Costs & funding, Modelling, Reports & dashboards, Administration. Accounts & groups moved from Overheads to Administration (`T.screens.accounts`).
+  - **Users and roles:** a shared OneDrive file, with guard-rails only (user's choice). The Users sheet holds Roles, RolePermissions (Area = menu id, Level None/View/Edit/Manage) and Users (PinHash = SHA-256 of `tacheter|UserID|PIN`). The four preset roles are RL01 System admin (Locked: always Manage everywhere), RL02 Power user, RL03 Data enterer and RL04 General user. The screen is `screens/users.js`.
+  - **Sign-in:** if there are no users, the panel sets up the first admin. Users choose a PIN at first sign-in or after an admin resets it. "Keep me signed in" is stored in localStorage per workbook URL.
+  - **Enforcement:** `T.guardStore` refuses writes unless the role has Edit on the current screen (ensureTable and ensureColumns are always allowed). In CSS, `main.ro` hides save/add buttons and `[data-write]`, and `main.no-del` hides `button.danger`. View-only form screens get their inputs disabled.
+  - **Payroll:** without Payroll access, Analysis shows pay by Line, not by employee.
+- 2026-11-29: bulk import, orders first (user: QuickBooks Online; existing records are updated). (Menu groups and roles were confirmed working in Excel on 2026-11-29.) Built and browser-tested, but not yet tried in Excel or on a real QuickBooks export (the user is getting a sample).
+  - **Files:** the engine is `addin/src/js/import.js` and the screen is `screens/import.js` (menu id `import`, Trading data).
+  - **Sources:** a CSV/text file (delimiter detected), pasted cells, or the cells selected in Excel (`store.readSelection`).
+  - **Layout:** the header line is guessed (title lines are skipped). Lines with only one filled cell are group headings and become the "(Group heading)" column; this covers the customer in QuickBooks' Sales by Customer Detail. "Total…" lines are dropped. Dates are dmy/mdy/ymd/serial, with automatic detection that favours UK order.
+  - **Matching:** columns are guessed from QuickBooks names. Unknown customers and products can be matched to existing records (aliases, saved with the mapping), and missing customers can be created with a chosen type and the standard terms.
+  - **Updates:** Orders has a new input column, "Source Ref" (chosen columns + product, then #n for repeats). A matching Source Ref updates the order instead of adding a new one.
+  - **Log and undo:** the Imports sheet holds ImportMaps, Imports and ImportChanges (with Before JSON for updates). Undo removes added orders, restores updated ones, and removes created customers unless they're used elsewhere.
+  - **Permissions:** importing needs Edit on Import and on Orders. Preset roles pick up the levels of new screens automatically (`T.roleLevels` falls back to the preset).
+- 2026-11-29: more import targets and new-workbook set-up. Set-up was confirmed working in Excel on 2026-11-30, after a fix: `buildTable` now creates each table before writing into it (Excel stretches a neighbouring table over cells written next to it), and the template keeps a blank column between tables (`export-template.ps1` shifts the tables beside one that gains columns). The new imports have not been tried in Excel yet.
+  - **Import targets:** these are in `T.IMPORT_TARGETS` (`import.js`): Orders, Entities (customers and suppliers) and Products. Each target has its fields, guess, load, check, run, its fixed choices and its "names not found" kinds. Mappings are saved per target.
+  - **Customers and suppliers:** matched by relationship + name, and an existing record is updated. The type comes from a column or a default. Payment terms ("Net 45", "Due on receipt") and currency become terms. A missing term is created if wanted. A given term replaces the entity's term of the same type, and new entities otherwise get the standard 30-day and GBP terms.
+  - **Products:** matched by name. The margin comes from a margin column, or from price and cost (or the existing BaseCost), or from a default. A cost gives a new product one element and one source (Q1 = 1, a chosen element type, supplier optional, and suppliers can be created). For an existing product built from one element with one source, the import updates that source.
+  - **Undo:** one generic undo (`UNDO_KEYS`) removes what an import added, restores what it updated, and re-adds rows it removed (Action "Removed", for replaced contract terms). It keeps entities and terms that something else now uses.
+  - **Set-up:** `tools/export-template.ps1` writes `addin/src/js/template.js` (`T.TEMPLATE`) from V11. It holds every entry table (columns, formulas, formats, drop-downs and position), the reference rows (with the "Free flowers" sample terms left out), the Dashboard (neutral values), the Lists sheet and the names. It holds no business data, because it is uploaded. Re-run it after changing the V11 structure.
+  - **`setup.js`:** in a workbook with none of Entities, Products or Orders, the panel offers set-up before sign-in (`T.firstRunSetup`), with plan dates and optional starting lists (chart of accounts, terms, types). Administration → Workbook set-up (menu id `setup`) adds whatever is missing. Set-up runs in this order: sheets → tables (`store.buildTable`) → names → formulas and drop-downs (`store.finishTable`, which reports bad formulas instead of stopping) → list formulas.
+  - **Empty tables:** an empty table keeps one row of formulas. `loadTables` drops rows with no input values, and `addRows` fills that row first.
+  - **Preview:** `taskpane.html?blank` shows an empty workbook in the browser.
+- 2026-12-01: two fixes from Excel testing of a new workbook (ACTON Lonestar). The repair was confirmed working in Excel on 2026-12-01.
+  - **Lost formulas:** Excel drops a table's calculated columns when its last row is deleted. An undo of a product import did this to ProductElements, Elements and ElementSources, so BaseCost, the price and the order value became 0.
+    - `deleteRows` now keeps the top row, with its inputs cleared, when a table is emptied.
+    - `addRows` uses the template's formula for any formula column that has lost its formula.
+    - Workbook set-up checks existing tables (`store.inspectTables`) and puts back lost formulas (`store.repairTable`).
+  - **Headings:** template table headings are white (inputs bold) on TableStyleMedium2. Repair whitens dark headings and changes the sheet note from "Bold blue headers" to "Bold headers".
+- 2026-12-01: the user manual, edition 1.
+  - **Source:** `addin/src/manual/index.html`, one self-contained page. It is published at `src/manual/` and linked from the home screen ("User manual").
+  - **Contents:** built automatically from the h2/h3 headings. "Print or save as PDF" uses print styles (A4, a page per chapter).
+  - **PDF copy:** `docs/Tacheter User Manual - edition 1.pdf`, made with headless Edge `--print-to-pdf`.
+  - **Keeping it current:** update the manual when screens change, and add a row to its "About this manual" table.
+- 2026-12-02: product SKUs (user chose "alongside": ProductID stays the hidden key, SKU is the visible code). Confirmed working in Excel on 2026-12-02, including Repair adding columns beside neighbouring tables.
+  - **Column:** Products gets an input column SKU at its right-hand end (`$extraColumns` in `export-template.ps1`, so template tables to its right moved one column). Existing workbooks get it from the Products screen and product import (`ensureColumns`) or Workbook set-up (`inspectTables` now reports `missingCols`, which are template input columns a table lacks).
+  - **`ensureColumns` fallback:** Excel refuses `columns.add` when another table is beside the table ("would move cells in a table"). `ensureColumns` then inserts a whole sheet column just after the table's first (ID) column and writes the header there, so in such workbooks SKU and Source Ref end up as the second column.
+  - **Helpers in `model.js`:** `T.normSku`, `T.skuProblem`, `T.skuPrefix`, `T.nextSku`, `T.productLabel` ("SKU · Name") and `T.productFinder` (finds by SKU, name or label).
+  - **Screens and import:** SKU is required on the Products screen, with "Next code" and "Assign SKUs". Orders pick a product by SKU or name. Order import matches the optional SKU column first. Product import matches by SKU, then by name.
+  - **Reports:** the Ledger has an SKU column (dimension "Product SKU"). Product stays the name, so saved filters still work.
+  - **Manual:** edition 1.1, with `docs/Tacheter User Manual - edition 1.1.pdf`.
+  - **Tache's products:** the sample data suggests greeting cards (for example "Finished Dog Card", "Kraft-5x7 No Gold").
+- 2026-12-02: demo for Tache (user's choices: SKUs by card type, invented names, about £1m sales and 10 staff, a new demo workbook). Video not made yet.
+  - **The business:** an invented greeting-card publisher. 20 products: FLT- flat, PUP- pop-up, LRG- large and BOX- boxed sets. 28 trading customers plus 4 prospects; 10 suppliers.
+  - **The data:** actuals for January to November 2026 (status Quick Books), "Budget 26-27" (Budget, plus Blue Sky for prospects) and "FC Q4-26" (Ordered, plus Prospect, covering the whole plan). Also overheads, 10 staff plus a budget hire and a forecast hire, and an £80k loan. Opening bank £140k.
+  - **Build steps:**
+    - `tools/demo/make-demo-data.js` (seeded) writes `demo/demo-input.json`.
+    - `tools/demo/build-demo.ps1` copies V11 to `demo/Tacheter Demo.xlsm` and refills its tables. It uses a COM retry message filter, A1 `Formula2` (in R1C1 a LET variable called c means "this column") and reads the JSON as UTF-8.
+    - `tools/export-mock.ps1 -Source 'demo\Tacheter Demo.xlsm' -Out 'addin\dev\demo-data.js' -Global TACHETER_DEMO` exports it for the browser. The export now includes FXRates and keeps rows of all-formula tables such as AppliedFx.
+  - **Preview:** `taskpane.html?demo`. `build-publish.ps1` strips both dev data scripts from the uploaded page.
+  - **Figures:** Budget is £2.12m of sales over two years, with 5.2% net profit and the lowest bank at -£42k in August 2027 (the Christmas stock build). Forecast is £2.19m with 6.2% net profit.
+- 2026-12-02: the demo video `demo/Tacheter demo.webm` (3 min 53 s, 1280x720) was made by `node tools/demo/record.js http://localhost:<preview port>` (`--frames-only` or `--compose-only` run one half).
+  - **How it works:** headless Edge is driven over CDP and plays the tour in `tools/demo/tour.js` (the page helpers are in `tour-helpers.js`, which signs in and adds 3 demo users) on `taskpane.html?demo`. It saves a JPEG per step to `%TEMP%\tacheter-video`. `tools/demo/compose.html` then plays the frames on a canvas with title cards, captions and a cursor, and MediaRecorder records it in real time. record.js writes the WebM duration into the file.
+  - **Gotchas:**
+    - The tools/serve.ps1 preview server hangs if it is asked to stream a large video.
+    - The mock store can't calculate new rows, so the tour deletes its own orders before Build model.
+  - **Sound (user's choice: the voice Susan, with music):**
+    - `tools/demo/speak.ps1` speaks each caption and title card with the Windows voice "Microsoft Susan" (OneCore en-GB, offline). `speakable()` in record.js rewrites £, SKU and P&L for speech.
+    - `prepareVoice` holds each scene until its sentence ends; the video is now 4 min 43 s.
+    - compose.html adds a generated music bed (pads and an arpeggio over C-Am-F-G) that dips under the voice, and records with opus audio. Edge must not run with `--mute-audio`.
+  - **Bug fixed along the way:** in a breakdown chart, the "Other (n)" bar showed the first measure's total for every measure (`report-view.js`).
+- 2026-12-02: the demo went well and Tache bought in. The user's next five items, in the agreed order:
+  1. **Clean-up:** remove unused sheets and elements. List them for the user's review before deleting anything; build the result as a new version and keep V11.
+  2. **Contract terms:** generalise how terms apply, with the correct effect on cost, revenue, dates and cash flow.
+  3. **SKUs:** add variants (a parent product with child SKUs for size, finish or pack).
+  4. **Rename:** rebrand for general use. Claude suggests names and the user chooses.
+  5. **Hosting:** for a few known businesses. Each business's Microsoft 365 admin deploys the add-in (Integrated apps) from a hosted manifest, and the workbook is shared on their OneDrive or SharePoint.
+- 2026-12-02: clean-up (item 1) built. The user confirmed it in Excel on 2026-12-03.
+  - **V12:** `tools/build-v12.ps1` builds **`TACHETER V12.xlsx`** from a copy of V11. It removes the Commentary sheet and its names, 9 unused Lists columns, Dashboard rows 5, 8 and 9, the leftovers on FX (B5, F5, G4:G5, J5) and the print areas, and saves as .xlsx, which drops all VBA. The result has no error cells.
+  - **Template:** `export-template.ps1` now reads V12.
+  - **Existing workbooks:** Workbook set-up shows "Left over from earlier versions". `T.OLD_PARTS` (setup.js) drives `store.removeOldParts`, which only clears cells that still hold the expected content. The card also tells users of a .xlsm file to save it as .xlsx.
+  - **Details:** the list and reasons are in `docs/cleanup-proposal.md`. `_SupplierIDs`, `_EntityTypeIDs`, `_Status`, `_AppliesTo` and `_RevStatus` look unused but are used by table drop-downs.
+  - **Still open:**
+    - `_RepDate` and ReportingCurrency are shown in the panel but the model ignores them. Make them work as part of item 2.
+    - The demo build (`build-demo.ps1`) still copies V11.
+    - Manual edition 1.3.
+- 2026-12-03: contract terms (item 2): the proposal is `docs/contract-terms-proposal.md`.
+  - **Currency rule (user's decision):** every amount is stored in the currency it was entered in. The Currency term only sets the order's default currency, which the user can change. Values are converted only at report time, to the reporting currency the user picks.
+  - **For the build:** the Ledger keeps a Currency column and isn't converted, and reports convert through GBP.
+  - **The same rule for every entry (user's decision):**
+    - Customers, suppliers and products each get a default currency. For customers and suppliers it's held as the Currency term in their contract.
+    - An element source takes its supplier's currency, which can be overridden.
+    - Entry screens show the default currency and the user can change it.
+  - **Order price:** an order in a currency other than the product's shows the product price converted at the current rate. The user can edit it, and the order stores that price as an entered value.
+  - **Other choices:** the user didn't answer these, so the recommended ones are used: build the term kinds in order (payment, returns and fees first), dated contracts, and live terms for plans.
+  - **Build order:** listed in section 3a of the proposal. Currency comes first.
+- 2026-12-03: step 1 (currency everywhere) built and browser-tested. The formulas were checked in Excel through COM on a demo copy, but the panel hasn't been tried in Excel yet.
+  - **Helpers:**
+    - util.js: `T.curSymbol`, `T.formatMoney(v, dp, cur)` (without a currency it uses `T.displayCurrency`), `T.fxRates(AppliedFx rows)`, `T.fxFactor(fx, from, to, base)` (through GBP).
+    - analysis.js: `T.withCurrency(cur, fn)` and `T.reportCtx(values)`.
+    - ledger.js: `T.convertLedger(rows, fx, to, base)`.
+    - model.js: `T.currencyOfTerm`, `T.currencyTermId` and `T.ensureCurrencyTerm` (makes "Trading currency - X").
+  - **Template** (`export-template.ps1`):
+    - New input columns: Products Currency, Employees Currency, Funding Currency, and Orders List Price.
+    - Money number formats no longer carry a £ sign. The script builds the pound sign from `[char]0xA3`, because PowerShell 5.1 reads the script as ANSI.
+    - `$formulaOverrides` replaces ProductElements[UnitCost] (cost in the product's currency), Orders[Rate] and Orders[SP Full] (a stored List Price wins; otherwise the product price is converted into the order's currency). They're marked `upd: true`.
+    - `inspectTables` reports an `upd` column whose first formula differs as a gap. Repair adds every missing column first, then rewrites formulas.
+  - **Ledger:**
+    - Each row has a Currency column and nothing is converted.
+    - Product cost is booked per supplier and currency: element sources come from ProductElements[SourceID] and ElementSources, and each supplier is paid on its own PaymentDays plus `_CreditorDelay`.
+    - VAT returns and marketing are worked out per currency.
+    - On the demo, the Ledger is about 104k rows (up from 57k). Budget's lowest bank moved from -£42k to +£49k, because suppliers are no longer all paid on the shortest days.
+  - **Reports:**
+    - `T.runReport` converts the rows into `def.currency` (Analysis has a "Show in" choice).
+    - The Reports summary is shown in the reporting currency.
+    - The report sheets have a currency picker in E4 (keep C4:E8). LSUM and LBAL take `cur` as their last argument and multiply each row by its rate ÷ the rate of `cur`. OPENING_BANK is converted from ReportingCurrency.
+  - **Screens:**
+    - Customers and suppliers: Currency is held as the contract term.
+    - Products: Currency; costs are shown in it; choosing a supplier for an element source fills in the supplier's currency.
+    - Orders: the currency defaults from the customer. A cross-currency order shows an editable List price.
+    - Overheads, Payroll and Funding: Currency fields. records.js gained `ensureColumns`, `f.onChange` and `f.currencyKey`.
+    - Import: products take the file's currency; imported orders get a List Price.
+  - **Business parameters:** "Budget mode" (D9, removed in V12) is off the screen. Current report date is marked "not used yet".
+  - **Manual:** edition 1.4.
+  - **Excel testing (2026-12-03):** the user confirmed Repair and Build model work in Excel.
+    - A filter left on a table (the user had filtered the Ledger) makes Excel refuse to add or delete rows ("would move cells in a table"). `addRows`, `deleteRows` and `replaceRows` now call `t.clearFilters()` first.
+    - The Ledger's F2 build stamp is turned into a date number by Excel. The Reports screen now shows it as a date and time again.
+- 2026-12-03: step 2 of contract terms (term kinds, resolution, live terms) built and browser-tested, with 22 worked examples passing in Node (`termtest.js` in the session scratchpad). The user confirmed it in Excel on 2026-12-04.
+  - **Kinds:** `T.TERM_KINDS` (model.js) gives each type its parameters, effect and whether the model uses it. Payment gains "Counted from" (Invoice date / End of month). Fee is "Amount per unit" (£) or "Share of sales" (%). `T.SINGLE_TERM_TYPES` now includes Fee.
+  - **Resolution:** `T.termResolver(tables)` has `.payment/.returns/.fee/.currency(entityId, date)`. The first match wins: the entity's EntityContracts row valid on the date → DefaultTerms for its TypeID → DefaultTerms for its Relationship with a blank TypeID. `T.payDate(from, pay)` handles end of month.
+  - **New columns and tables:**
+    - EntityContracts gets Start and End (template `$extraColumns`). TermTypes, AppliesTo and ParamUnits moved two columns right.
+    - DefaultTerms (DefaultTermID DT###, Relationship, TypeID, TermID, Start, End) is created by `T.ensureTermTables` at Commercial Terms!AH5. It isn't in the template.
+    - `ensureTermTables` runs from the Terms, Entities and Reports screens.
+  - **Live terms:**
+    - Blank Returns Enabled or Unit Fee/Basis on an order means "use the terms", and the Ledger works them out for Budget and Forecast only. TRUE/FALSE or a typed fee is the order's own value.
+    - Payment (with EOM) applies to every scenario. It also applies to supplier product cost and overhead suppliers.
+    - The Excel order columns show only the order's own values.
+  - **Screens:**
+    - Customers and suppliers: From and To dates on each contract term, and "Replace it / Keep both" when a second term of a kind is added. Overlaps are refused. A "From the defaults" note shows the defaults that apply.
+    - Commercial terms: kind parameters, with a select for choices, and a "Default terms…" editor.
+    - Orders: Returns and Unit fee each have a "From the customer's terms / Set for this order (/ No returns)" choice, with the current term shown. "Use contract terms for n orders…" clears the old copied values on the Budget and Forecast orders listed.
+  - **Import:** orders no longer copy returns or fee.
+  - **Demo:** figures are unchanged, because the demo orders carry copied values.
+  - **Manual:** edition 1.5.
+- 2026-12-04: step 3 of contract terms (discounts and rebates, cases that vary terms, the Term dimension) built and browser-tested, with 30 worked examples passing in Node (`termtest3.js` in the session scratchpad). The demo figures are unchanged. The user confirmed it in Excel on 2026-12-04.
+  - **Kinds** (`T.TERM_KINDS`): Discount (trade, %), Settlement discount (Discount %, Paid within days, Take-up %) and Rebate (Rebate %, Paid Yearly/Quarterly/Monthly, Threshold, Days after period end). `T.ensureTermTables` adds their TermTypes rows to older workbooks (`T.NEW_TERM_TYPES`). `T.DEFAULTABLE_KINDS` lists the kinds Default terms offer. The resolver has `.discount/.settlement/.rebate`.
+  - **Orders:** Discount blank = the terms (plans only); `discountMode` on the Orders screen. SP Override means no term discount. Import writes a blank Discount. "Use contract terms" also clears a 0% Discount where the customer has a Discount term (`zeroDiscount`).
+  - **Ledger:** Sales stay at the list value. New lines: Trade discounts and Rebates (Revenue), Settlement discounts (Finance cost), Settlement discounts received (Finance income), Supplier rebates (Cost of sales, positive). Rebates are worked out per party, term, scenario, version and currency, by period from `_PlanStart`. Settlement discounts are skipped when factoring is on. Supplier terms apply to product cost only, not overheads.
+  - **Term column:** `T.LEDGER_COLUMNS` ends with Term (added to existing Ledger tables by `ensureColumns`). Analysis has the dimension "Contract term" and the measure "Discounts and rebates".
+  - **Cases:** CaseValues Parameter `Term|<TermID>|<parameter name>` (`T.termCaseRef`, `T.parseTermCaseRef`, `T.termParamsForCase`). `buildLedger` applies it to TermParameters, and the Cases screen lists every number in a used term under "Contract terms" (`T.termCaseParams`).
+  - **Manual:** edition 1.6.
+- 2026-12-04: step 4 of contract terms (deposits and factoring) built and browser-tested, with 28 worked examples passing in Node (`termtest4.js` in the session scratchpad; the step 2 and 3 tests still pass). The demo figures are unchanged. The user confirmed it in Excel on 2026-12-04.
+  - **Kinds:** Deposit (All: Deposit %, Days from order, `signed: true`, so it can be negative; the Terms screen allows negative days only for signed parameters) and Factoring (Customer: Advance %, Fee %, which together can't be over 100%). Their TermTypes are added via `T.NEW_TERM_TYPES`. The resolver has `.deposit` and `.factoring`.
+  - **Ledger:** both are cash timing and apply to every scenario. The deposit is an extra Sales (or Product cost) cash row on order date + days, tagged with the Term. Factoring, settlement discounts and the normal payment then apply to the rest. A customer Factoring term replaces the Dashboard `Factor_OnDelivery`/`Factor_OnSettlement`; Advance 0 and Fee 0 means not factored. Customer deposits show as negative Debtors until the order ships.
+  - **Manual:** edition 1.8.
+- 2026-12-04: step 5 of contract terms (royalties, marketing contributions, late payment) built and browser-tested, with 34 worked examples passing in Node (`termtest5.js` in the session scratchpad; the earlier step tests still pass). The demo figures are unchanged. The user confirmed it in Excel on 2026-12-04. This completes item 2 (contract terms).
+  - **Kinds:**
+    - Royalty (Supplier): Royalty % or Amount per unit (oneOf), Products (an `optional` text parameter, left off new terms), Paid, Days after period end. It comes from licensors' EntityContracts only (`terms.royalties(keys, date)`), never from defaults.
+    - Marketing contribution (Customer): Contribution %, Paid, Days after period end.
+    - Interest is now used, as late payment: Days late and an optional Interest rate. Old terms with only "Days to start" have no effect.
+  - **Ledger:**
+    - The rebate period code is now generic (`periodic`, with `rebateBase(rb, kind, …)` for kind Customer, Supplier, Royalty or Marketing).
+    - New lines: Royalties (Cost of sales, against the licensor, no VAT; skipped when the order has its own licence fee), Marketing contributions (Overheads, no VAT) and Late payment interest (Finance, Balance Bank).
+    - Late days are added to customer settlement, supplier product cost and overhead payment dates in every scenario. Interest applies to plan invoices that aren't factored.
+  - **Orders screen:** the summary line is "Licence and royalties" (royalties when the licence is 0), and the line under the customer's name shows the marketing contribution and late payment.
+  - **Manual:** edition 1.9.
+- 2026-12-04: item 3 (SKU variants) built and browser-tested; the cost formulas were checked in Excel through COM on a demo copy. The user confirmed it in Excel through the panel on 2026-12-04. Details are in `docs/sku-variants.md`.
+  - **User's choices:**
+    - Cost: inherit plus differences.
+    - The parent is a sellable product.
+    - Named options, up to 3.
+  - **Products columns** (`T.VARIANT_COLUMNS`; template `$extraColumns`, so template tables right of Products moved four columns):
+    - ParentID
+    - OptionNames (on the parent, comma-separated)
+    - OptionValues (on the variant, in the same order)
+    - PackQty
+  - **Cost formulas:** `$formulaOverrides` replace Products[BaseCost], [LeadTime], [PayTerms] and [Elements] (marked `upd`). They use the variant's own PE rows plus the parent's rows times PackQty, where the variant's own row for the same ElementID replaces the parent's. Products with no parent keep SUMIFS and the like.
+  - **Updating older workbooks:** the Products screen offers "Update it now" (`inspectTables` + `repairTable` on Products only).
+  - **JS mirror:** `T.effectiveLines` (model.js), used by products.js and the Ledger's `costParts`. Helpers: `T.splitOptions`, `T.variantOptions`, `T.optionsText`, `T.variantName`, `T.variantSku`.
+  - **Ledger:** new columns Family and Options. Analysis: dimension "Product family", plus `T.expandOptions` turns Options into `Opt:<name>` dimensions.
+  - **Products screen:**
+    - A Variants card on the parent, with option names, the list of variants and "+ Add variant".
+    - A variant shows "Variant of…", an Options card (values and pack size), its own element rows (labelled) and the inherited rows with "Change".
+    - The name and SKU follow the options until edited (`nameAuto`/`skuAuto`).
+    - A variant's currency is locked to its parent's, and a parent's currency change is copied to its variants.
+    - A parent with variants can't be deleted.
+  - **Manual:** edition 2.0.
+- 2026-12-04: item 4 (rename): the user chose **Antic** ("Angie n Tony Intelligent Comparison"; privately also "Angie n Tony Including Claude", which shouldn't be used publicly because Claude is Anthropic's trademark). The user confirmed it in Excel on 2026-12-04, including the new icon.
+  - **Visible name only:** the panel, the manifests (DisplayName, Description, labels), sheet notes, the report-sheet marker ("Antic report"; `T.OLD_REPORT_SHEET_MARKS` still accepts "Tacheter report") and the README now say Antic. The icons are a white "A" on the same blue (31,95,139). Office kept showing the cached "T" icon, so the manifests now point to new file names (`assets/antic-*.png`) and the manifest Version is 1.1.0.0; the old `icon-*.png` files hold the A too, for old manifests. To change an icon again, give the files new names.
+  - **Kept as they are, so existing workbooks and installs keep working:** the folder and project name TACHETER, the `T` namespace, the manifest ID and the control IDs (`Tacheter.Group`, `Tacheter.Open`, `Tacheter.Taskpane`), the lowercase localStorage keys (`tacheter.*`), the PIN hash prefix (`tacheter|`, which must never change or every PIN stops working), `TACHETER_MOCK`/`TACHETER_DEMO`, the `%USERPROFILE%\TacheterCatalog` share and the hosted address `tonyleary1967.github.io/tacheter`. The hosted address can change with item 5 (hosting).
+  - **Manual:** edition 1.7, `docs/Antic User Manual - edition 1.7.pdf`.
+- 2026-12-04: manual edition 2.1: Workflows chapter (linked flowcharts). Confirmed by the user on 2026-12-04.
+- 2026-12-05: item 5 (hosting) set up, not yet uploaded. The guide is `docs/hosting.md`.
+  - **User's choices:**
+    - Antic moves to its own domain (not bought yet). The live site stays at /tacheter until then.
+    - There are live and test sites.
+    - The publisher shown in Excel is "Antic".
+  - **Settings:** `tools/hosting.json` holds each channel's baseUrl, domain, repo, add-in ID, name and catalog file.
+    - The live channel keeps ID 80e166db-… (Tache's install).
+    - Test is ID 99b3b095-…, named "Antic (test)", at tonyleary1967.github.io/antic-test (repo `antic-test`, not created yet).
+  - **`build-publish.ps1 -Channel live|test`** (the default is test; `-BaseUrl` is now only an override) writes `publish\<channel>\site` and `publish\<channel>\manifest.xml`.
+    - The manifest is also put in the site root, so admins can deploy from `<address>/manifest.xml`.
+    - It writes a CNAME file when a domain is set.
+    - It records `addin\manifest-<channel>.xml` (`manifest-hosted.xml` and the old `publish\site` are gone).
+    - It keeps `TacheterCatalog\manifest.xml` (live) and `manifest-test.xml` (test) up to date.
+    - It fills `https://&lt;Antic address&gt;` in the manual with the site's address.
+    - `.nojekyll` is no longer written.
+  - **Test badge:** `body[data-channel=test]` shows a red TEST badge, and the home screen adds "(test site)".
+  - **Manifest:** Version 1.2.0.0, ProviderName Antic, a general description, and SupportUrl = the manual on the site.
+  - **Manual:** edition 2.2 ("For Microsoft 365 administrators": Integrated apps → Upload custom apps → link to the manifest; what Antic does with data; sharing the workbook; one person at a time runs Build model). The 2.1 Workflows row was missing from "About this manual" and is added.
+- 2026-12-05: feedback capture (user's idea: a simple, quick way to note bugs, ideas and observations). Built and browser-tested, not yet tried in Excel.
+  - **The quick form:** `addin/src/js/feedback.js`.
+    - It opens from the 💬 button `#fb` in the title bar (shown when signed in) or Ctrl+Shift+F.
+    - It has a category (Bug, Improvement, New feature, Question, Observation) and a note.
+    - "Attach where I am" adds the screen, the record (read from `#main .detail-head`), the version and the user.
+    - For a bug, it also adds the last error the panel showed in the past 15 minutes. `T.toast` is wrapped for 'bad', and window errors are captured.
+  - **Storage:** the Feedback table on the Feedback sheet, created on first use.
+    - Columns: FeedbackID (`FB-` plus 6 characters, unique across workbooks), Logged (date-time serial, formatted by the new `store.formatColumns`), User, Category, Text, Screen, Record, Version, LastError, Status (Open/Planned/Done/Won’t do), DoneIn.
+    - Saving goes through `T.unguarded` (access.js), so view-only users can add feedback.
+  - **Screen:** Administration → Feedback (menu id `feedback`). It filters by status and kind, changes the status (Edit), deletes (Manage) and has "Copy as text".
+  - **Auto-close:** `addin/src/fixes.json` (`{ fixes: [{ ref, status, version }] }`) is published with the site. After sign-in, `T.applyFeedbackFixes` marks matching items in the workbook. Add references there before publishing a fix.
+  - **Manual:** edition 2.3.
+- 2026-12-06: bug fix: on Analysis, the Break down by list opened and shut at once in Excel (not seen in the browser). The probable cause is that a long native `<select>` in Excel's narrow panel opens over its own box, so the release of the opening click picks an item. Long lists (more than 8) now use `T.pickList` (util.js), a list drawn in the panel; `T.choiceList` picks native or drawn. This covers Break down by, the filter field and the filter value. The user confirmed the fix in Excel on 2026-12-06. If other screens' long selects show the same problem, use `T.choiceList` there too.
+- 2026-12-06: printing, PDF and PowerPoint. Built and browser-tested; the .pptx made in the browser opens in PowerPoint (checked through COM), and print-to-PDF was checked with headless Edge. Not yet tried in Excel (dialog, print and download inside Excel are untested).
+  - **Where:** a 🖨 button on Analysis, Dashboards, Reports (headline figures) and the Orders, Customers and suppliers and Products (or Elements) lists. The lists print every matching row, not just the first MAX_LIST.
+  - **Panel side (`js/output.js`):** screens build a print document `{ title, subtitle, meta, blocks }` with blocks section / tiles / text / chart (standalone SVG markup, `T.svgMarkup`) / table / note. `T.reportBlocks(res, view)` reads them from `T.renderReport`'s drawing; `T.listBlock(rows, columns)` for lists; `T.outputButton(getDoc, opts)` is the button.
+  - **Hand-over:** the document is packed as JSON → deflate (CompressionStream) → base64url. Inside Excel (`T.inExcel`, set in app.js) it opens `output.html?dialog` with `displayDialogAsync` and sends the packed text in 24,000-character parts by `messageChild` (DialogApi 1.2) after the page says ready. Without DialogApi 1.2, or from the dialog's "Open in my browser", the panel calls `openBrowserWindow(output.html#<packed>)`. In a plain browser it's `window.open(output.html#<packed>)`. The # part never reaches the site. A very large list may make too long an address for the browser route.
+  - **Print page:** `src/output.html`, `output.css`, `js/output-view.js`. A4 (`@page` set by the Landscape tick, which is on when a table has more than 9 columns), wide tables split keeping the label column, table headings repeat on each page. "Print or save as PDF" is `window.print()`.
+  - **PowerPoint (`js/pptx.js`, `AnticPptx.build(doc, charts)`):** written by hand, no library (so no licence question): a stored zip plus minimal PresentationML (one master, a blank layout, a theme, 16:9 slides). Title slide, a divider per dashboard section, key figures 8 a slide, summary, each chart as a PNG (SVG drawn on a canvas at 2.5×), tables 12 rows and 9 columns a slide (native, editable). Runs in Node too (`module.exports`).
+  - **build-publish.ps1** also adds `?v=` to output.html's scripts and stylesheet.
+  - **Manual:** edition 2.4 ("Printing, PDF and PowerPoint" in chapter 8).
+  - **To check in Excel:** whether `window.print()` and the `<a download>` work in the Office dialog on Windows and Mac; if not, "Open in my browser" is the way round.
+- 2026-12-07: Build model shows each step on its button (Checking tables, Reading orders and products, Reading contract terms, Reading parameters, Modelling <case>, Writing n Ledger rows, Writing reports/<sheet>, Refreshing <report>), with a short pause so the panel redraws; a failure says which step it was at. Reason: on 06/12 a build sat on "Building…" after a new variant was added, then cleared by itself (probably Excel still recalculating while the tables were read). Browser-tested only.
+- 2026-12-07: import duty in product cost, built and tested (Node 32 examples, Excel through COM on a demo copy, browser). Not yet tried in Excel through the panel. Details are in `docs/import-duty-proposal.md`. The user wants a full review of commercial terms afterwards.
+  - **User's choices:** a supplier term kind "Import duty" (Duty % plus an optional per-unit charge), one rate per supplier, paid to customs in GBP on its own line, and defaultable by supplier type.
+  - **Term kind:** "Import duty" (Duty %, Charge per unit £, Days to pay) is in `T.TERM_KINDS`, `SINGLE_TERM_TYPES`, `DEFAULTABLE_KINDS` and `NEW_TERM_TYPES`, plus `T.DUTY_PARAMS`. The resolver has `.duty()`, and `T.landedCost(source, rateOf, terms, date)` works out a source's landed cost.
+  - **Excel:**
+    - ElementSources gets the calculated columns DutyPct, DutyUnit and LandedQ1GBP (`$extraCalc` in `export-template.ps1`, marked `add: true`). They resolve the supplier's term valid `TODAY()`: contract, then type default, then all-suppliers default.
+    - ProductElements[SourceID] uses MAXIFS on LandedQ1GBP (a SORTBY/FILTER version didn't recalculate in Excel). UnitCost = LandedQ1GBP ÷ the product currency's rate.
+    - The template moved ElementTypes from BD5 to BG5.
+  - **Repair:** `inspectTables` reports `add` columns as missingCols/calcCols and gaps, `ensureColumns(t, cols, calc)` leaves calculated headings plain, and `repairTable` sets their number format. Set-up and the Products screen's "Update it now" (which now covers Products, ProductElements and ElementSources) call `T.ensureTermTables` first.
+  - **Ledger:** an "Import duty" line under Cost of sales (Account Customs, GBP, no VAT, against the supplier, paid on the purchase date + days). The supplier's line stays at the net cost. The P&L sheets list it after Product cost.
+  - **Screens:**
+    - Products: the source pick and costs use the landed cost, and a source with duty shows "Landed £x: net £y + duty z%". Ties go to the first source, as in Excel.
+    - Customers and suppliers: a contract term's kind label falls back to TermTypes.
+  - **Manual:** edition 2.5.
+  - **Noticed, for the terms review:** the Commercial terms screen's Type list (16 kinds) is a native select, so it may show the same open-and-shut problem in Excel as Break down by did.
+- 2026-12-08: Commercial terms parameters are a fixed form (user's idea, first part of the terms review). The user confirmed it in Excel on 2026-12-08.
+  - **Known kinds** (a `T.TERM_KINDS` entry with params): one row per kind parameter, with a fixed label and unit, help text and `*` for needed ones. There's no "+ Add parameter". Fee and Royalty (`oneOf`) get a "Charged as" select (`draft.choice`), and switching clears the other half.
+  - **How it works** (`screens/terms.js`): `shape()`/`fixParams()` give each `draft.params` entry `key` = the kind parameter's name, or null for leftovers. Matching is by name, then by unit for oneOf. Stored names and units are never renamed (case refs stay safe).
+  - **Leftovers:** listed under "Other parameters (not used by the model)", and removed only by the user.
+  - **Saving:** a blank optional value or an unchosen alternate isn't stored, and a stored one that is now blank is deleted. Currency is upper-cased.
+  - **Checks as you type** (`checkValue`): needed, number, whole days (negative only if `signed`), 0–100%, £ ≥ 0, a 3-letter currency, and Factoring advance + fee ≤ 100.
+  - **Free editor:** types the model doesn't know, plus Penalty and Period (params []), keep it.
+  - **Long lists:** the Type field, the master type filter and the Default terms Type/Term lists use `T.choiceList`.
+  - **Manual:** edition 2.6.
+- 2026-12-08: stock management proposed, before the full terms review (user's request). The proposal is `docs/stock-proposal.md`; not built yet.
+  - **User's decisions:**
+    - Stock is held per element. A product purchase becomes its element lines, and product stock is "can make".
+    - FIFO lots at landed cost.
+    - Replenishment is planned live at each Build model, with "Firm up" into StockPurchases.
+    - Any number of Qty + Cost price breaks per source (new SourcePrices table). Q1/CostQ1 become the first break; Q2/Q3 are retired.
+    - Stock and order-specific purchases use the break their quantity reaches. BaseCost and price stay on the first break.
+  - **Step 1 built 2026-12-08.** The user confirmed it in Excel on 2026-12-08. Details are in the proposal's Status section.
+    - **New code:** `js/stock.js` and `screens/stock.js` (menu id `stock`, Trading data). The Stock sheet holds StockPurchases (B5), OpeningStock (Q5) and SourcePrices (X5).
+    - **Q1/CostQ1 stay as inputs,** mirroring the first three breaks, so the Excel cost formulas are unchanged.
+    - **MOQ** = the first break's quantity.
+  - **Step 2 built 2026-12-08** (Ledger, balance sheet, Orders Fulfil). Tested in Node (`stockledgertest.js`, 45 examples) and the browser; the demo figures are unchanged. The user confirmed it in Excel on 2026-12-08. Rules are in `docs/ledger-rules.md` under "Stock".
+    - **New Section and Balance "Stock".** A purchase books −cost to Creditors and +cost to Stock, so there's no P&L effect. FIFO lots per scenario and version. "From stock" cost of sales comes out of Stock.
+    - **Opening stock** is an equity-side opening balance (`T.isOpeningStock`).
+    - **Price breaks:** what's bought for an order now uses the break its quantity reaches.
+    - **Fulfil:** blank or "Order" (screen label "Supply").
+  - **Step 3 built 2026-12-08** (replenishment). Tested in Node (`stockruletest.js`) and the browser. The user confirmed it in Excel on 2026-12-08.
+    - **StockRules** (Stock!AC5) holds rules for an element or a product. Methods: Minimum level, Cover, Monthly repeat, None. Supplier: @worst/@cheap/@fast/SourceID. Fallback: Order/Replenish.
+    - **Planning:** ledger.js plans purchases per element timeline (monthly reviews and shortfall replenishment), and `buildLedger` returns `planned`.
+    - **Stock screen:** Rules and Planned tabs (Firm up). `T.readModelInputs` (reports.js) is shared.
+    - **Orders:** Fulfil "Stock" = replenish if short.
+  - **Step 4 built 2026-12-08** (reports). Tested in Node (`stockreporttest.js`) and the browser. The user confirmed it in Excel on 2026-12-08. This completes the stock work. The user is loading all their real data to test Build model timings. Details are in the proposal's Status section.
+    - **Ledger:** new columns Element and Saving.
+    - **Analysis:** measure types `level` and `derived`, the Stock measure group and the Element dimension.
+    - **Cases:** `Stock|Rules` and `Stock|Purchases`.
+    - **Dashboards:** the Stock dashboard.
+    - **Fix:** ready-made reports and the Analysis default now use each scenario's main version (`T.mainVersions`, `compare.also`). Before this they showed £0 where orders had versions.
+  - **Build order:**
+    1. Tables and entry (Stock sheet, SourcePrices, MOQ and multiple, Stock screen, opening stock).
+    2. Ledger and balance sheet (Stock balance line, FIFO allocation, Orders Fulfil column).
+    3. Replenishment rules and planned purchases.
+    4. Reports.
+- 2026-12-09: bug fix: an order with Supply "Stock" was never replenished in a workbook with no stock purchases, opening stock or rules, because ledger.js skipped the whole stock allocation then. It now also runs when any order's Fulfil is Stock (`stockOrders`). Tested in Node (`stockfulfiltest.js`) and the browser; not yet tried in Excel. The Orders screen's Supply hint now says that saving adds nothing to Stock purchases: the replenishment shows on Stock → Planned and in the model after Build model (Budget and Forecast only).
+  - The user still saw no change in Excel after that upload, so the cause there is unknown. `buildLedger` now also returns `supply`, one entry per order whose Fulfil is Stock: units from stock, from planned purchases and bought for the order, plus reasons (Actual, no scenario, no shipment date, no elements with a source, no active source, not active). Stock → Planned shows it as "Orders supplied from stock". The Position tab's note no longer says that sales don't draw on stock. Manual edition 3.1.
+- 2026-12-09: the user is considering a full online version (a web app and database as the main platform, with the Excel add-in as an optional integration). The plan is the doc "Antic online: plan for a full web solution" (https://claude.ai/artifact/4EQC9MqmmUYBzLDxSYgf4p). It recommends Azure UK South, a Node API, PostgreSQL with row-level security per tenant, Entra sign-in, Excel formulas moved into a shared model package, Build model as a server job, and an add-in Online mode plus Send to Excel (no two-way sync). It's 5 phases over about 16 to 23 weeks. Nothing is decided yet.
+- 2026-12-09: stock-takes and adjustments (user's request; the user chose the recommended answers: Actual and Forecast, FIFO losses, planned loss yes, product counting yes). The proposal is `docs/stock-adjustment-proposal.md`. Steps 1–2 plus the report measures are built and tested in Node (`stockadjusttest.js`, 38 examples; the earlier stock tests pass) and the browser. The user confirmed it in Excel on 2026-12-09.
+  - **Table:** StockAdjustments at Stock!AP5 (`T.STOCK_TABLES`, IDs SA####). Kind Count stores CountedQty (BookQty is for the record only); Kind Adjust stores ± Qty. Scenario blank or "Actual and Forecast" = those two (`T.adjustIn`).
+  - **Model (ledger.js):** counts and adjustments are events in each element's timeline (same day: review, shipments, then counts). A loss leaves FIFO, capped at stock held with a warning; a gain is a lot at its UnitCost, else the latest lot's cost, else `worstLanded`. Rows: Cost of sales / "Stock adjustments", Balance Stock, new Ledger column **Adjustment** (the reason). `opts.bookAt` returns `book` (element → qty, value at the close of a date); the result also has `adjustments`.
+  - **Screens:** Stock-take tab (book stock from `buildLedger` with that date's counts left out, counted inputs, count by finished product, paste counts, count sheet print, saved stock-takes with "changed since counted") and Adjustments tab (recordView). Position adds an Adjusted column.
+  - **Reports:** measures stockAdjust, unitsAdjusted, shrinkage; dimension "Stock adjustment reason"; the P&L sheets list the line after Import duty.
+  - **Step 3 built 2026-12-09 (planned loss):** tested in Node (`stockadjusttest.js` now 52 examples) and the browser. The user confirmed it in Excel on 2026-12-09, which completes stock adjustments.
+    - **Parameter:** the workbook name `StockLossPct` (`T.STOCK_LOSS_NAME`) points to a cell above StockAdjustments (Stock!AP3, label in AP2), created by `T.ensureStockLossName` (unguarded set-up; it finds the table's column with the new `store.tableColumn`). It's on Business parameters → Trading (`optional: true` items are left out when the workbook lacks them) and in `T.STOCK_CASE_PARAMS` (the Cases screen reads its base with `T.readStockLoss`). `readModelInputs` adds it to the values.
+    - **StockRules** gets a LossPct input column (`ensureColumns`).
+    - **Model:** at each month end in Budget and Forecast, the stock held × rate ÷ 12 leaves FIFO as "Stock adjustments", reason "Planned loss" (SourceID "Planned loss", Status Loss). The rate is the rule's LossPct, else StockLossPct; a case whose StockLossPct differs from the base replaces every rate. Same-day order: review, shipments, loss, counts and adjustments.
+    - **Dashboard:** ready-made report "Stock adjustments by reason", added to an existing Stock dashboard only when that report is newly added.
+    - Manual edition 3.3.
+- 2026-12-10: non-stocked elements proposed (user's observation: intangible elements such as a licence charge per unit shouldn't be stock; they're incurred when the product is sold). The proposal is `docs/non-stock-elements-proposal.md`; the user chose the recommended answers. Built and tested in Node (`nonstocktest.js`, 14 examples; every earlier set passes) and the browser. The user confirmed it in Excel on 2026-12-10.
+  - **Columns:** ElementTypes[Stocked] and Elements[Stocked] (Yes/No, blank = the type's, else Yes), added by `T.ensureStockedColumns` (from `ensureStockTables`, not the template). When the type column is first added, Fees and Licence Fee are set to No (`T.NON_STOCK_TYPES`).
+  - **Helpers (stock.js):** `T.stockedTest(elements, types)` → isStocked(elementId); `T.typeStocked(types, type)`.
+  - **Model:** non-stocked elements are left out of demand, pools, openings, purchases, element rules, product-rule elements, adjustments and the planned loss, so they're bought for the order at shipment. `buildLedger` returns `ignoredStock`. Older workbooks without the columns treat everything as stocked. `readModelInputs` loads ElementTypes.
+  - **Screens:** the Stock screen's element pickers, Stock-take, Position, can-make and product purchases use stocked elements only; Position warns about stock rows for non-stocked elements, with "Remove them". Products › Elements has a Stock field and "Change it for every <type> element". Orders' Supply hint mentions charges. Manual edition 3.4.
+- 2026-12-11: cost of sales by type and nominal code proposed (user's request: an NC on each product element, default with override, for a detailed Trading Account). The proposal is `docs/cogs-nominal-codes-proposal.md`; the user chose all the recommended answers. Built and tested in Node (`cogstest.js`, 26 examples; the older test sets now find product cost through Supply, with unchanged figures) and the browser (demo totals, cash, VAT and row count identical with and without codes). The user confirmed it in Excel on 2026-12-12.
+  - **Columns (panel-added, `T.ensureCogsColumns`):** Accounts[Code], ElementTypes[AccountID], Elements[AccountID].
+  - **Helpers (model.js):** `T.COGS_TYPES` (the five types, the old group each renames, starter account and code, element-type match), `T.accountLabel` ("5000 · Name"), `T.cogsAccounts`, `T.cogsResolver(tb)` → accountFor(elementId) {line, account} (own → type → first account under "Direct product costs" → line only), `T.cogsLineOrder`, `T.cogsSetupPlan` / `T.runCogsSetup` (renames COGS-MAT/DEL/LAB, adds the other two groups and a starter account each, sets blank element-type defaults; idempotent).
+  - **Ledger:** product cost rows (bought and from stock, plus the no-elements Order Cost) have Line = type and Account = code label; new column **Supply** ("From stock" / "Bought for order"). orderParts groups by supplier, currency, line and account. Analysis measures read Supply (old Ledgers fall back to Account "From stock" / Line "Product cost"); dimension Supply; new measure type `share` (`cosPctSales` = cost ÷ the whole business's revenue). report-sheets takes `opts.cogsOrder`.
+  - **Screens:** Accounts & groups gets a Code field and a "Cost of sales" tab (set-up, types and codes, element type default code and Stock). Products › Elements has a Nominal code field. Ready-made reports add a "Trading account" dashboard (key figures, by type, by code, by month). Manual edition 3.5.
+- 2026-12-11: bug fix: opening Stock in an older workbook failed with "A table can't overlap another table". StockRules had grown LossPct, so its right edge touched StockAdjustments' place (AP), and `ensureTable` wrote the headings before creating the table, so Excel stretched StockRules over them. `store.ensureTable` now creates the table first and names its headings after, and moves a new table past any table that overlaps or touches its place (leaving a blank column). `T.repairStretchedStockTables` (run by `ensureStockTables`) takes empty stray headings belonging to another Stock table (including Excel's numbered repeats such as Scenario2) back out with the new `store.dropEmptyColumns`. The user confirmed the fix in Excel on 2026-12-11.
+- 2026-12-12: several fee terms at once (from the commercial terms review). The proposal is `docs/concurrent-fees-proposal.md`; the user chose the recommended answers. Built and tested in Node (`feestest.js`, 36 examples; every earlier set passes) and the browser. The user confirmed it in Excel on 2026-12-12.
+  - **Rules:** Fee is out of `T.SINGLE_TERM_TYPES`, so a contract can hold several Fee terms on the same dates (no "Replace it" prompt, no overlap error).
+    - Every fee valid on the order date applies. The first level with any fee supplies them all: the customer's own fees replace the defaults.
+    - The Fee kind has an optional Products parameter (SKUs or names, as Royalty has).
+    - An order's own Unit Fee replaces all the term fees.
+  - **Code:** `terms.fees(entityId, date, keys)` (model.js); `terms.fee()` now returns the first. ledger.js writes one Customer fees row per term (Term tagged). orders.js `liveTerms().fees` lists each fee in the hint, and "Set for this order" starts from their total. The entities.js "From the defaults" note lists every default fee.
+  - **Manual:** edition 3.6 (`#several-fees`).
+- 2026-12-12: QuickBooks Online connection proposed (user's request: a first API integration for more thorough testing; Shopify and others later). The proposal is `docs/quickbooks-connection-proposal.md`: a small connection broker (recommended: Azure Functions UK South) holds the OAuth secret and tokens; the panel gets Administration → Connections and a "QuickBooks" source on Import feeding the existing import targets; read-only, only changes after the first pull, UK sandbox first, plus a P&L reconciliation check. Waiting on the user's choices; not built.
+- 2026-12-12: the user decided to move Antic online now (a database-backed web app, with the Excel add-in optional), with Claude doing the development. The first steps are in `docs/online-setup-checklist.md`: git (a `.gitignore` keeps out workbooks, `addin/dev`, demo media, publish, backups, PDFs, client .docx files and secrets), GitHub private repository, Azure UK South, Entra, a domain, an Intuit sandbox, and local tools. The QuickBooks connector becomes part of the online API.
+  - **Git (12/12/2026):** Git for Windows 2.56 is at `C:\Program Files\Git\cmd\git.exe` (not on this session's PATH; call it by full path). The repository is this folder, branch `main`, with no remote yet. Commits use the placeholder identity "Antic (placeholder)" until the user gives their GitHub noreply address; re-sign them before the first push. Commit after each confirmed piece of work.
+  - **Tests:** the worked-example sets now live in `tests/` (paths relative to the repo) and run with `node tests/run-all.js`. Add new sets there, not in the scratchpad.
+- Possible next target for import: overheads.
+- 2026-11-27: data model decisions (details in `docs/data-model-proposal.md`):
+  - One Entities table for customers and suppliers.
+  - Term parameters follow the brief: CommercialTerms + a TermParameters junction, with entities linked to terms through EntityContracts. Parameter values belong to the term, so different values mean different term variants.
+  - A product's cost uses its most expensive element source.
+  - The workbook data is sample data, so anything not fully defined is removed.
+  - The `_GrossMargin` parameter is removed; products use their own margin.
+  - Stored IDs, links by ID, OrdersRaw folded into Orders, parameters only on the Dashboard.
+  - Changes are built in a V11 copy; V10 is never changed.
+
+- 2026-11-27: V11 built (`TACHE TOOL V11.xlsm`) by `tools/build-v11.ps1`, which is re-runnable from V10. Read-only checks are in `tools/verify-v11.ps1`. What changed and the decisions taken are in `docs/v11-notes.md`. The VBA forms are not yet updated to V11.
+
+- 2026-11-27: we went straight to the web screens; the old VBA forms are not being updated. The Office add-in is in `addin/` (see `addin/README.md`). It's plain HTML, CSS and JS with no build step, because there's no Node on this PC. Done: all five entry screens (Business parameters, Customers and suppliers, Commercial terms, Products with Elements, Orders). All five were confirmed working in Excel on 2026-11-27. Next after entry: analysis and reporting. Hosting: a local Node test server for now (see Add-in conventions). Both screens were confirmed working inside Excel on the test copy on 2026-11-27 (new customer C894 and a parameter change).
+
+- 2026-11-28: inputs for reporting. `tools/upgrade-v11-inputs.ps1` (run once per V11 file, also called by build-v11) removes the old schedule sheets and builds Accounts (AccountGroups with a P&L Section, Accounts), Overheads (from OOCRaw, positive costs, credits negative), Payroll (Employees, Scenario "All" or one) and Funding. Plan_End and OPENING_BANK now point at the Dashboard. The add-in has Overheads (with Accounts and Groups tabs), Payroll and Funding screens built on `addin/src/js/records.js`. Employee names are real: they're in mock-data.js, which must never go online.
+- 2026-11-28: the Ledger. Reports → Build model (`addin/src/js/ledger.js`, rules in `docs/ledger-rules.md`) creates the Ledger sheet and table if missing and replaces its rows on each build (the table is kept, so report formulas don't break). The build time and an input fingerprint are in Ledger!F2:F3. Build model also writes the P&L, Income & expenditure, Cash flow and Balance sheet sheets (`addin/src/js/report-sheets.js`) as formulas over Ledger, using the workbook names LSUM and LBAL (LAMBDA). The sheets keep their C4:C7 pickers across rebuilds. Report formulas can be checked outside Excel: Node (`C:\Program Files\nodejs\node.exe`) can run the add-in JS with a `window` shim. The brief's "consolidated cashflow" means scenarios side by side (user, 2026-11-28), but it's parked for now at the user's request.
+- Excel COM from PowerShell: a workbook saved in Automatic mode recalculates as it opens and rejects calls for a while. `XlSession.ps1` waits, but scripts doing many calls should retry on "rejected" errors.
+- 2026-11-28: universal reports and parameter cases are planned in `docs/universal-reports-proposal.md`. Reports appear in the panel and on sheets; parameter sets are saved as cases. Step 1 is done: the Ledger has Case, Customer, CustomerType, Product, Quantity, Supplier and Status columns (missing columns are added to older Ledger tables by `ensureColumns`). LSUM and LBAL take the case as their third argument and are redefined on every build (`setNames`). The report sheets have a Case picker in C8 (default Base).
+- 2026-11-28: step 3 is done, the report engine (`addin/src/js/analysis.js`: `T.runReport`, `T.reportText`, `T.MEASURES`, `T.DIMENSIONS`), with a first Analysis screen (`screens/analysis.js`) that has the builder, summary and tables. It reads the Ledger table, so Build model must have been run. Step 4 is done: tiles, charts (`charts.js`, hand-written SVG) and the shared drawing (`report-view.js`: `T.renderReport`). The builder is `T.reportBuilder` in `screens/analysis.js`. Step 5 is done: saved reports and dashboards (`saved-reports.js`; the ReportDefs and Dashboards tables on the Saved reports sheet; `screens/dashboards.js`). `T.askText` is the in-panel text prompt (window.prompt is blocked too). Step 6 is done and confirmed in Excel on 28/11/2026, so the universal reports plan is complete. Send to sheet (`report-to-sheet.js`). Report sheets are written as values (not formulas), with native charts through `ws.charts.add`, and the marker "Tacheter report" in A1. Build model refreshes saved reports that have `def.sheet`.
+- 2026-11-28: step 2 is done, parameter cases. The Cases and CaseValues tables live on the Cases sheet, created by the panel (`T.ensureCaseTables`); the Parameter cases screen is `screens/cases.js`; the parameters a case can change are `T.CASE_PARAMS` (model.js). Build model runs Base plus every active case (`T.caseValueSets`). The model now works out payroll from Salary, PensionPct and the rest with Pay_Adjust and the NI parameters, rather than reading the Employees calculated columns, and it moves order settlement dates by a case's change in debtor or creditor delay.
+- 2026-11-28: the LTF order status (latest thinking forecast) reports as Forecast: RevStatus[RepType] = Forecast. `tools/set-ltf-forecast.ps1` sets it in an existing V11 file, and build-v11 does it on a rebuild.
+- 2026-11-28: reporting started. The proposal is in `docs/reporting-proposal.md`. The old Sales_*/COGS_*/OOC_* schedule sheets are ignored, and new reports are built from scratch (P&L, income and expenditure, cash flow, balance sheet, consolidated cash flow, with Budget as the base case).
+
+## Add-in conventions
+- `T.store` has the same API for Excel (Office.js) and the sample data (`addin/dev/mock-data.js`, exported by `tools/export-mock.ps1`). Screens must work on both.
+- Screens write input columns only. `addRows` copies each formula column's formula into new rows.
+- Preview: the `tacheter-addin` entry in `.claude/launch.json` runs `tools/serve.ps1`; open `/src/taskpane.html`.
+- Office.js `ExcelApi` 1.4 at most, so it works on Mac. Dates are Excel serials, shown as dd/mm/yyyy.
+- Don't pass `null` to DOM `append()`: it prints "null". `T.h()` skips nulls.
+- GitHub Pages serves files with a 10-minute cache. `build-publish.ps1` adds `?v=<build time>` to every script and stylesheet in the uploaded taskpane.html, and the home screen shows "Version <build time>", so you can see which upload the panel is running. The page also checks `src/version.json` on opening (fetched with no-store) and, if a newer upload exists, reloads itself as `taskpane.html?v=<tag>`, a new address the cache can't serve. Uploads should leave out `.nojekyll`, which GitHub's upload page rejects.
+- Office.js `format.columnWidth` is in points, not Excel's characters (1 character ≈ 7 points).
+- Never use `window.confirm`, `alert` or `prompt`: Excel's add-in panel blocks them (confirm silently answers Cancel). Use `await T.confirm(...)`, `T.confirmDiscard()` or `T.confirmDelete()` (in `util.js`), which draw a dialog in the panel.
+- Install on this PC (2026-11-28): a shared-folder catalog. The manifest is in `%USERPROFILE%\TacheterCatalog`, shared as `\\LAPTOP-IUNGG938\TacheterCatalog` (read access for the user only), and added as a trusted catalog under HKCU `WEF\TrustedCatalogs`. Tacheter is added once from Home → Add-ins → More Add-ins → Shared Folder. The WEF\Developer registry entry was removed: Excel kept dropping it on restart. `build-publish.ps1` rewrites the catalog copy only when its content changes.
+- V11 files built by `XlSession.ps1` can be saved in Manual calculation, so `ExcelStore` recalculates after each write when the mode is Manual.
+- Hosting (2026-11-28): GitHub Pages at `https://tonyleary1967.github.io/tacheter/`. The user uploads `publish\<channel>\site` by hand, built by `tools/build-publish.ps1 -Channel test|live` (since 2026-12-05; see docs/hosting.md); `addin/dev` (sample data) must never be uploaded. Excel on this PC installs it from the shared-folder catalog (below). For the Mac, the manifest is copied to `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/`.
+- Local test hosting (chosen 2026-11-27, now only for testing changes before upload): Node at `C:\Program Files\nodejs`, trusted dev cert in `%USERPROFILE%\.office-addin-dev-certs`, the server is `npx http-server addin -S -C ... -K ... -p 3000 -a localhost -d false -c-1`, and the manifest is registered under HKCU `WEF\Developer`. The server must be running for the panel to load.
+
+## Working with the workbook from here
+- Drive Excel through `tools/XlSession.ps1` (`Invoke-Xl`): hidden Excel, macros forced off, always closed afterwards.
+- PowerShell COM quirks:
+  - Writes of mixed types or 2-D arrays to `.Value2` can fail with "Unable to cast...". Use `[Microsoft.VisualBasic.Interaction]::CallByName($range,'Value2',[Microsoft.VisualBasic.CallType]::Let,$value)`.
+  - `Cells.Item(r,c)` can return null in loops, so use A1 addresses.
+  - Run read-only checks in a fresh `powershell -File` process.
+  - A child `powershell.exe` can't write to the OneDrive folder, so run builds in this session (`& script.ps1`).
+- **Don't call `CalculateFull` with macros off:** the Sales/COGS/OOC sheets use the VBA function `LGetCost`. Calculate the entry sheets one by one instead.
+- **Names:** Dashboard parameters are workbook-wide. Validation lists are names pointing to spilled formulas on the `Lists` sheet.
+- **The Sales/COGS sheets read `Orders` by name** using `INDIRECT("Orders[" & col & "]")`, so keep the Orders columns ID, Customer, Description, Status, Cust Type, Order Value, Order Cost and Order Date.
+
+## Facts about the V10 workbook
+- Orders: `OrdersRaw` holds the inputs and `Orders` calculates from it row by row (`[#This Row]`). **Entry must write to `OrdersRaw` only.**
+- Customer contracts are in `CustContracts` (Customer sheet); supplier contracts are in `Supplier_Contract_Junction`. Term definitions are in `CommercialTerms`, with up to 3 parameters (P1/P2/P3 Name and Amnt).
+- Products: `Products` (3,381 rows), `ProductAssy` (product↔element), `Elements`, `Element_Supplier_Junction` (element sources with Q1–Q3 cost breaks).
+- Parameters are named cells on the "Model Parameters Dashboard" sheet. Older copies on Commentary are still referenced by some names (`DebtorDays`, `_PlanStart`).
+- IDs are currently row-number formulas and links are by name. The plan is to move to stored IDs with ID foreign keys.
+
+## Where things are
+- `docs/session-notes.md`: a summary of the help sessions so far.
+- `docs/order-entry-redesign.md`: the order entry dialog redesign.
+- `docs/workbook-review-v10.md`: findings and the proposed order of work. `docs/workbook-v10-tables.txt` lists every table, column and formula.
+- `vba/from-workbook-v10/`: VBA extracted from the V10 workbook, kept read-only for reference.
+- `vba/`: reusable, Mac-safe VBA from those sessions. Import the `.bas` files with File → Import File. The `.txt` files are UserForm code to paste into a form's code module.

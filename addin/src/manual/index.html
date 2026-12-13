@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antic User Manual</title>
+<!--
+  Antic user manual. One self-contained page: it is uploaded with the add-in (src/manual/index.html)
+  and opened from the panel's home screen. To make a PDF, open it in a browser and use "Print or save as PDF".
+  Editing: each chapter is a <section> with an <h2>; the contents list is built from the h2/h3 headings,
+  so new sections appear in it by themselves. Record each change under "About this manual" at the end.
+-->
+<style>
+  :root {
+    --ink: #1d2733; --muted: #5b6673; --line: #d9dee5; --paper: #ffffff; --wash: #f4f6f9;
+    --brand: #1f4e79; --brand-2: #2e75b6; --note: #fff8e1; --note-line: #e6c34a; --warn: #fdecea; --warn-line: #d9534f;
+    --tip: #e8f4ec; --tip-line: #3c9a5f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--brand-2); }
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100vh; }
+  nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--wash); border-right: 1px solid var(--line); padding: 20px 18px 40px; font-size: 14px; }
+  nav.toc .brand { font-weight: 700; color: var(--brand); font-size: 18px; margin-bottom: 2px; }
+  nav.toc .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  nav.toc input { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; margin-bottom: 12px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc li a { display: block; padding: 3px 6px; border-radius: 4px; color: var(--ink); text-decoration: none; }
+  nav.toc li a:hover, nav.toc li a.on { background: #dfe8f3; color: var(--brand); }
+  nav.toc li.h3 a { padding-left: 20px; color: var(--muted); font-size: 13px; }
+  nav.toc li.hide { display: none; }
+  main { max-width: 900px; padding: 28px 40px 80px; }
+  .toolbar { display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 8px; }
+  button.print { background: var(--brand); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  button.print:hover { background: var(--brand-2); }
+  header.cover { border-bottom: 3px solid var(--brand); padding-bottom: 16px; margin-bottom: 28px; }
+  header.cover h1 { margin: 0; font-size: 38px; color: var(--brand); letter-spacing: -0.5px; }
+  header.cover .tagline { font-size: 19px; color: var(--muted); margin: 4px 0 12px; }
+  header.cover .meta { font-size: 14px; color: var(--muted); }
+  h2 { color: var(--brand); font-size: 26px; margin: 48px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 19px; margin: 28px 0 6px; color: #223b55; }
+  h4 { font-size: 16px; margin: 20px 0 4px; }
+  p, ul, ol { margin: 8px 0 12px; }
+  li { margin: 3px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 18px; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--brand); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  .box { border-left: 4px solid; border-radius: 4px; padding: 10px 14px; margin: 14px 0; }
+  .box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+  .note { background: var(--note); border-color: var(--note-line); }
+  .tip { background: var(--tip); border-color: var(--tip-line); }
+  .warn { background: var(--warn); border-color: var(--warn-line); }
+  .box b.lbl { display: block; margin-bottom: 2px; }
+  kbd, .ui { font-family: inherit; font-weight: 600; background: #eef2f7; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+  code { font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 0.92em; background: #eef2f7; padding: 0 4px; border-radius: 3px; }
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 36px; margin: 8px 0; }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 14px 0 18px; }
+  .flow .stage { flex: 1 1 150px; background: var(--wash); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .flow .stage b { display: block; color: var(--brand); margin-bottom: 2px; }
+  .flow .arrow { align-self: center; color: var(--muted); font-size: 20px; }
+  dl.glossary dt { font-weight: 700; margin-top: 10px; }
+  dl.glossary dd { margin: 2px 0 6px 18px; }
+  .muted { color: var(--muted); }
+  #nohits { display: none; color: var(--muted); font-size: 13px; padding: 4px 6px; }
+
+  /* ---------- workflow charts (chapter 3): every box is a link to the section that explains it ----------
+     .wf is a row of steps that wraps; each item after the first gets an arrow in front of it, so a wrapped
+     line starts with an arrow. a.wf-step = a step, .wf-opt = optional, a.wf-q = a question (decision),
+     .wf-branch holds one .wf-lane per answer, each starting with a .wf-lbl (Yes / No). */
+  .wf-block { margin: 10px 0 26px; }
+  .wf-cap { font-size: 13px; color: var(--muted); font-weight: 600; margin: 12px 0 2px; }
+  .wf, .wf-lane { display: flex; flex-wrap: wrap; align-items: center; column-gap: 26px; row-gap: 12px; }
+  .wf { padding: 4px 0 4px 24px; margin: 6px 0 4px; }
+  .wf > *, .wf-lane > * { position: relative; }
+  .wf > * + *::before, .wf-lane > * + *::before { content: "→"; position: absolute; left: -21px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; line-height: 1; font-weight: 400; }
+  a.wf-step { flex: 1 1 140px; max-width: 230px; align-self: stretch; display: block; background: var(--wash); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; line-height: 1.35; color: var(--ink); text-decoration: none; }
+  a.wf-step b { display: block; color: var(--brand); font-weight: 600; }
+  a.wf-step .ui { display: inline-block; margin-top: 4px; font-size: 12px; white-space: normal; }
+  a.wf-step.wf-opt { border-style: dashed; background: var(--paper); }
+  a.wf-step.wf-opt b::after { content: " (optional)"; color: var(--muted); font-weight: 400; font-size: 12px; }
+  a.wf-step:hover, a.wf-step:focus-visible { border-color: var(--brand-2); background: #dfe8f3; }
+  a.wf-q { flex: 0 1 190px; display: flex; text-decoration: none; color: var(--ink); }
+  a.wf-q > span { display: block; width: 100%; background: #fbe7a1; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); padding: 10px 22px; font-size: 14px; font-weight: 600; line-height: 1.3; text-align: center; }
+  a.wf-q:hover > span, a.wf-q:focus-visible > span { background: #f5d76e; }
+  .wf-branch { flex: 1 1 100%; display: flex; flex-direction: column; gap: 10px; border-left: 3px solid var(--note-line); padding: 4px 0 4px 10px; }
+  .wf-lane { position: relative; padding-left: 64px; min-height: 26px; }
+  .wf-lbl { position: absolute !important; left: 0; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #7a5d00; background: var(--note); border: 1px solid var(--note-line); border-radius: 10px; padding: 0 8px; }
+  .wf-lane a.wf-step { flex-basis: 120px; }
+  /* beside a branch, steps keep their own height rather than stretching to the branch's */
+  .wf:has(> .wf-branch) > a.wf-step { align-self: center; }
+  .wf-on { font-size: 13px; color: var(--muted); font-style: italic; }
+  :target { scroll-margin-top: 12px; }
+  h3:target, h4:target, p:target, li:target, ul:target, table:target, .box:target { animation: wf-flash 2.4s ease-out; }
+  @keyframes wf-flash { from { background-color: #fff3c4; } to { background-color: transparent; } }
+  @media (max-width: 560px) {
+    .wf, .wf-lane { flex-direction: column; align-items: stretch; flex-wrap: nowrap; row-gap: 24px; padding-left: 0; }
+    .wf > * + *::before, .wf-lane > * + *::before { content: "↓"; left: 50%; top: -21px; transform: translateX(-50%); }
+    a.wf-step, a.wf-q, .wf-lane a.wf-step { max-width: none; flex: 0 0 auto; }
+    .wf:has(> .wf-branch) > a.wf-step { align-self: stretch; }
+    .wf-lane { padding-left: 0; }
+    .wf-lbl { position: static !important; transform: none; align-self: flex-start; }
+    .wf-branch { flex: 0 0 auto; }
+  }
+
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 18px 16px 60px; }
+    header.cover h1 { font-size: 30px; }
+  }
+
+  /* ---------- print / PDF ---------- */
+  @page { size: A4; margin: 18mm 16mm 20mm; }
+  @page { @bottom-right { content: "Page " counter(page); font-size: 9pt; color: #777; } @bottom-left { content: "Antic User Manual"; font-size: 9pt; color: #777; } }
+  @media print {
+    body { font-size: 10.5pt; line-height: 1.45; }
+    .layout { display: block; }
+    nav.toc, .toolbar { display: none !important; }
+    main { max-width: none; padding: 0; }
+    header.cover { min-height: 60vh; display: flex; flex-direction: column; justify-content: flex-end; border-bottom-width: 4px; }
+    header.cover h1 { font-size: 34pt; }
+    #print-contents { display: block !important; page-break-after: always; }
+    h2 { page-break-before: always; border-top: 0; margin-top: 0; font-size: 18pt; }
+    h3 { font-size: 13pt; }
+    h2, h3, h4 { page-break-after: avoid; }
+    table, .box, .flow, .steps > li { page-break-inside: avoid; }
+    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .box, .flow .stage, .steps > li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: inherit; text-decoration: none; }
+    .wf-block { page-break-inside: avoid; break-inside: avoid; margin: 6px 0 14px; }
+    .wf { column-gap: 22px; row-gap: 8px; padding-left: 20px; }
+    .wf > * + *::before, .wf-lane > * + *::before { left: -18px; font-size: 13pt; }
+    a.wf-step { font-size: 8.5pt; padding: 5px 7px; flex-basis: 110px; }
+    a.wf-step .ui { font-size: 7.5pt; }
+    a.wf-q > span { font-size: 8.5pt; padding: 7px 18px; }
+    .wf-lbl { font-size: 7.5pt; }
+    a.wf-step, a.wf-q > span, .wf-lbl { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    :target { animation: none !important; }
+  }
+  #print-contents { display: none; }
+  #print-contents ol { columns: 1; padding-left: 18px; }
+  #print-contents li.h3 { margin-left: 18px; list-style: circle; font-size: 0.95em; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="Contents">
+    <div class="brand">Antic</div>
+    <div class="sub">User manual</div>
+    <input type="search" id="find" placeholder="Search the contents…" aria-label="Search the contents">
+    <ol id="toc"></ol>
+    <div id="nohits">No headings match.</div>
+  </nav>
+
+  <main>
+    <div class="toolbar"><button class="print" onclick="window.print()">Print or save as PDF</button></div>
+
+    <header class="cover">
+      <h1>Antic</h1>
+      <div class="tagline">Business modelling and forecasting in Excel: user manual</div>
+      <div class="meta">Edition 3.6 · December 2026 · Covers the panel version of 12 December 2026</div>
+    </header>
+
+    <div id="print-contents"><h2 style="page-break-before:auto">Contents</h2><ol></ol></div>
+
+    <!-- ================================================================== 1 -->
+    <section>
+      <h2 id="about">1. About Antic</h2>
+      <p class="muted"><b>Antic</b> stands for <i>Angie n Tony Intelligent Comparison</i>. Until December 2026 it was called Tacheter, so you may still see that name in older workbooks, in sheet notes written before the rename and in the add-in's web address.</p>
+      <p>Antic helps you understand how a business is performing and test what would happen if things changed. You enter what the business sells, buys and spends. Antic turns that into a monthly model and produces a profit and loss account, cash flow and balance sheet. You can then change key parameters, such as prices, costs or how quickly customers pay, and compare the results side by side before you decide what to do.</p>
+
+      <h3 id="how-it-works">How it works</h3>
+      <p>Antic has two parts that work together:</p>
+      <ul>
+        <li><b>The Antic workbook</b>: an ordinary Excel file that holds all the data in tables, plus the report sheets. Each business (or entity) has its own workbook.</li>
+        <li><b>The Antic panel</b>: a set of screens that opens beside the workbook in Excel. You use it to enter and change data, import data, build the model and look at the results. It writes straight into the workbook's tables.</li>
+      </ul>
+      <div class="flow" role="img" aria-label="Data flows from entry, to the model, to reports">
+        <div class="stage"><b>1. Enter or import</b>Customers, suppliers, terms, products, orders, overheads, payroll and funding</div>
+        <div class="arrow">→</div>
+        <div class="stage"><b>2. Set parameters</b>Plan dates, price and cost adjustments, payment delays, VAT, and named cases</div>
+        <div class="arrow">→</div>
+        <div class="stage"><b>3. Build model</b>Everything becomes monthly amounts in the Ledger, for Base and every case</div>
+        <div class="arrow">→</div>
+        <div class="stage"><b>4. Report and decide</b>P&amp;L, cash flow, balance sheet, analysis, dashboards and comparisons</div>
+      </div>
+      <p>The panel works in Excel on Windows, on the Mac and in Excel on the web.</p>
+    </section>
+
+    <!-- ================================================================== 2 -->
+    <section>
+      <h2 id="getting-started">2. Getting started</h2>
+
+      <h3 id="opening">Opening the panel</h3>
+      <ol class="steps">
+        <li>Open the Antic workbook in Excel.</li>
+        <li>On the <span class="ui">Home</span> tab, click <span class="ui">Add-ins</span> and choose <b>Antic</b>. (The first time on a computer, it has to be added once: see <a href="#install">Installing Antic on a computer</a>.)</li>
+        <li>The panel opens on the right. You can drag its edge to make it wider; the screens rearrange themselves to fit.</li>
+      </ol>
+      <p>The home screen shows the version of the panel at the bottom (for example <i>Version 2026-12-01 10:16</i>). If you report a problem, include this. The panel updates itself when a new version is published; you just reopen it.</p>
+
+      <h3 id="install">Installing Antic on a computer</h3>
+      <p>Excel finds Antic through a small file called the <b>manifest</b> (<code>manifest.xml</code>), which tells it where the panel lives. It holds no business data. It is published with Antic at <code class="antic-address">https://&lt;Antic address&gt;/manifest.xml</code>. Updates to Antic arrive by themselves; the manifest only needs installing again if Antic's web address changes.</p>
+      <p>In a business that uses Microsoft 365, the simplest way is for its administrator to add Antic for everyone at once: see <a href="#install-admin">For Microsoft 365 administrators</a>. Otherwise it is added once on each computer, as below.</p>
+      <h4 id="install-admin">For Microsoft 365 administrators</h4>
+      <p>An administrator who can manage <b>Integrated apps</b> (for example a Global administrator) can deploy Antic to the whole organisation, or to chosen people, so it appears in their Excel without any set-up on each computer.</p>
+      <ol class="steps">
+        <li>Sign in to the <b>Microsoft 365 admin centre</b> and go to <span class="ui">Settings → Integrated apps</span>.</li>
+        <li>Choose <span class="ui">Upload custom apps</span>. For the app type choose <b>Office Add-in</b>.</li>
+        <li>Choose <span class="ui">Provide link to the manifest file</span> and enter <code class="antic-address">https://&lt;Antic address&gt;/manifest.xml</code>, then <span class="ui">Validate</span>. (You can upload the <code>manifest.xml</code> file instead, but then a later change to it has to be uploaded again.)</li>
+        <li>Choose who gets it: just you to try it first, the entire organisation, or specific users or groups.</li>
+        <li>Review the permission it asks for: <i>read and make changes to the open workbook</i>. Accept and finish the deployment.</li>
+        <li>It can take up to a day to appear. Then <b>Antic</b> is on the <span class="ui">Home</span> tab in Excel for Windows, Excel for Mac and Excel on the web for the people chosen.</li>
+      </ol>
+      <div class="box note"><b class="lbl">What Antic does with your data</b>Antic is a panel inside Excel. Everything it records is kept in your own workbook, in your OneDrive or SharePoint, and nowhere else. The panel's code is loaded from the Antic address and from Microsoft's own Office library; it sends nothing to any other service. The only thing kept outside the workbook is the <i>Keep me signed in</i> choice, in the browser storage of that computer.</div>
+      <h4 id="install-share">Sharing the workbook</h4>
+      <ol class="steps">
+        <li>Keep the Antic workbook in <b>OneDrive</b> or a <b>SharePoint</b> document library, and share it with the people who will use it (they need permission to edit).</li>
+        <li>The first person to open Antic in a new workbook sets it up (see <a href="#new-workbook">Setting up a new workbook</a>) and becomes its System admin, who then adds the others under <a href="#users">Users &amp; roles</a>.</li>
+        <li>Several people can have the workbook open at once. Let one person at a time run <span class="ui">Build model</span>, because it rewrites the Ledger and the report sheets.</li>
+      </ol>
+      <h4 id="install-mac">Excel for Mac</h4>
+      <ol class="steps">
+        <li>Copy <code>manifest.xml</code> to the Mac (by email, OneDrive or a USB stick), then quit Excel (Cmd+Q).</li>
+        <li>In Finder, choose <span class="ui">Go → Go to Folder…</span> (Shift+Cmd+G) and enter <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/</code></li>
+        <li>If there is no folder called <b>wef</b> there, create it.</li>
+        <li>Copy <code>manifest.xml</code> into the <code>wef</code> folder.</li>
+        <li>Open Excel and the Antic workbook, then choose <span class="ui">Insert → My Add-ins</span> (or <span class="ui">Home → Add-ins</span>) and click <b>Antic</b>.</li>
+      </ol>
+      <h4 id="install-web">Excel on the web</h4>
+      <p>Open the workbook, choose <span class="ui">Insert → Add-ins → Upload My Add-in</span> and choose <code>manifest.xml</code>.</p>
+      <h4 id="install-windows">Excel for Windows</h4>
+      <p>Antic is added from a shared folder (a "trusted add-in catalog") that holds the manifest. Set it up once under <span class="ui">File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</span>, then restart Excel and choose <span class="ui">Home → Add-ins → More Add-ins → Shared Folder → Antic</span>. For many users, a Microsoft 365 administrator can instead deploy Antic to everyone (see <a href="#install-admin">For Microsoft 365 administrators</a>).</p>
+      <div class="box note"><b class="lbl">If Antic doesn't appear</b>Check the file is named <code>manifest.xml</code> and sits directly in the <code>wef</code> folder (Mac), then quit Excel completely and reopen it.</div>
+
+      <h3 id="new-workbook">Setting up a new workbook</h3>
+      <p>To start a new business or entity, create a new blank workbook in Excel, save it, and open the Antic panel in it. Because the workbook has none of the Antic tables, the panel offers to set it up:</p>
+      <ol class="steps">
+        <li>Choose the <b>plan start</b> and <b>plan end</b>: the first and last months the model covers. Both can be changed later under Business parameters.</li>
+        <li>Choose which starting lists you want: a standard chart of accounts, standard commercial terms, and customer and supplier types. Untick any you'd rather create yourself.</li>
+        <li>Click <span class="ui">Set up this workbook</span>. Antic adds the sheets, tables, drop-down lists and calculations. This takes a minute or so.</li>
+        <li>You are then asked to set up the first administrator (see below).</li>
+      </ol>
+      <div class="box tip"><b class="lbl">Tip</b>Save the new workbook (for example on OneDrive) before setting it up, so it has its own name and place from the start.</div>
+
+      <h3 id="sign-in">Signing in</h3>
+      <p>Everyone who uses a workbook has a user name and a PIN of 4 to 12 digits.</p>
+      <ul>
+        <li><b>The first person</b> to open the panel in a workbook sets up the first administrator: their name, an optional email, and a PIN.</li>
+        <li><b>Other users</b> are added by an administrator (see <a href="#users">Users &amp; roles</a>). They choose their own PIN the first time they sign in.</li>
+        <li>Tick <b>Keep me signed in</b> to skip the PIN on this computer for this workbook. Don't use it on a shared computer.</li>
+        <li><b>Forgotten PIN?</b> An administrator resets it, and you choose a new one at your next sign-in.</li>
+      </ul>
+      <div class="box note"><b class="lbl">Good to know</b>Sign-in and roles are there to stop mistakes, not to keep out a determined person: anyone who can open the workbook file can see its sheets. Control who can open the file itself through OneDrive or SharePoint sharing.</div>
+
+      <h3 id="home">The home screen</h3>
+      <p>The home screen lists the screens your role allows, in five groups. Click a group heading to open or close it.</p>
+      <table>
+        <tr><th>Group</th><th>Screens</th></tr>
+        <tr><td>Trading data</td><td>Orders · Customers and suppliers · Products · Commercial terms · Import data</td></tr>
+        <tr><td>Costs &amp; funding</td><td>Overheads · Payroll · Funding</td></tr>
+        <tr><td>Modelling</td><td>Business parameters · Parameter cases</td></tr>
+        <tr><td>Reports &amp; dashboards</td><td>Build model &amp; financial reports · Analysis · Dashboards</td></tr>
+        <tr><td>Administration</td><td>Users &amp; roles · Accounts &amp; groups · Feedback · Workbook set-up</td></tr>
+      </table>
+      <p>If the workbook is missing something or needs a repair, administrators see a notice at the top of the home screen with a link to Workbook set-up.</p>
+      <div class="box tip"><b class="lbl">Noticed something?</b>Click the <b>💬</b> button at the top right of any screen, or press <b>Ctrl+Shift+F</b>, to note a bug, an idea or an observation. See <a href="#feedback">Feedback</a>.</div>
+
+      <h3 id="screens">How the entry screens work</h3>
+      <p>Most entry screens share the same layout:</p>
+      <ul>
+        <li><b>A list on the left</b> with a search box. Click a record to open it. <span class="ui">+ New</span> starts a new record.</li>
+        <li><b>The record on the right</b>, with its fields in cards. Fields marked <b>*</b> are required. Problems are shown in red beside the field, and nothing is saved until they're put right.</li>
+        <li><b>The buttons at the bottom</b>: <span class="ui">Add</span> or <span class="ui">Save</span> writes to the workbook; <span class="ui">Undo changes</span> (or <span class="ui">Clear</span>) throws away what you've typed; <span class="ui">Delete</span> removes the record, after asking you to confirm.</li>
+        <li>If you try to leave a record with unsaved changes, the panel asks whether to discard them.</li>
+        <li>On a narrow panel, the list and the record take turns; use <span class="ui">‹ List</span> to go back.</li>
+        <li><span class="ui">‹ Menu</span> at the top returns to the home screen.</li>
+      </ul>
+      <p>Dates are shown and typed as <b>dd/mm/yyyy</b>. Amounts are in pounds unless a currency is chosen.</p>
+      <p>Records that are in use elsewhere can't be deleted. For example, a customer with orders, or a supplier who supplies an element. Antic tells you why the Delete button is unavailable.</p>
+    </section>
+
+    <!-- ================================================================== 3 -->
+    <section>
+      <h2 id="workflows">3. Workflows</h2>
+      <p>Each chart shows the steps of a common task, in order. <b>Click any box</b> to go to the section that explains that step. Grey boxes are steps; dashed boxes are optional; yellow pointed boxes are questions, with a branch for each answer. Each chart names the screen to use, in the same style as the panel's buttons.</p>
+
+      <div class="wf-block">
+        <h3 id="wf-new-workbook">Setting up a new business workbook</h3>
+        <div class="wf" role="group" aria-label="Setting up a new business workbook">
+          <a class="wf-step" href="#install"><b>Add Antic to Excel on this computer</b><span class="ui">Installing Antic</span></a>
+          <a class="wf-step" href="#new-workbook"><b>Create and save a blank workbook</b><span class="ui">OneDrive or SharePoint</span></a>
+          <a class="wf-step" href="#new-workbook"><b>Open the panel; choose plan dates and starting lists</b><span class="ui">Set up this workbook</span></a>
+          <a class="wf-step" href="#sign-in"><b>Set up the first administrator</b><span class="ui">Sign-in</span></a>
+          <a class="wf-step" href="#parameters"><b>Check the settings</b><span class="ui">Business parameters</span></a>
+          <a class="wf-step wf-opt" href="#new-user"><b>Add the other users</b><span class="ui">Users &amp; roles</span></a>
+          <a class="wf-step" href="#trading"><b>Enter the trading data</b><span class="ui">Trading data</span></a>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-trading">Entering trading data for the first time</h3>
+        <div class="wf" role="group" aria-label="Entering trading data for the first time">
+          <a class="wf-step" href="#terms"><b>Set up the commercial terms</b><span class="ui">Commercial terms</span></a>
+          <a class="wf-step wf-opt" href="#default-terms"><b>Set default terms by type</b><span class="ui">Default terms…</span></a>
+          <a class="wf-q" href="#import"><span>Lists already in QuickBooks or a file?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane">
+              <span class="wf-lbl">Yes</span>
+              <a class="wf-step" href="#import-targets"><b>Import customers and suppliers, then products</b><span class="ui">Import data</span></a>
+            </div>
+            <div class="wf-lane">
+              <span class="wf-lbl">No</span>
+              <a class="wf-step" href="#entities"><b>Add customers and suppliers</b><span class="ui">Customers and suppliers</span></a>
+              <a class="wf-step" href="#elements"><b>Add elements and their sources</b><span class="ui">Products → Elements</span></a>
+              <a class="wf-step" href="#sku"><b>Add products with SKUs</b><span class="ui">Products</span></a>
+            </div>
+          </div>
+          <a class="wf-step" href="#orders"><b>Enter or import the orders</b><span class="ui">Orders</span></a>
+          <a class="wf-step" href="#build"><b>Build the model</b><span class="ui">Build model</span></a>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-order">Entering an order</h3>
+        <div class="wf" role="group" aria-label="Entering an order">
+          <a class="wf-q" href="#entities"><span>Is the customer new?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#entities"><b>Add them, with their contract terms</b><span class="ui">Customers and suppliers</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><span class="wf-on">carry on</span></div>
+          </div>
+          <a class="wf-q" href="#products"><span>Is the product new?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#products"><b>Add the product and its elements</b><span class="ui">Products</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><span class="wf-on">carry on</span></div>
+          </div>
+          <a class="wf-step" href="#scenarios"><b>Choose the status (scenario) and version</b><span class="ui">Orders → Order</span></a>
+          <a class="wf-step" href="#orders"><b>Pick the customer, product and quantity</b><span class="ui">Customer and product</span></a>
+          <a class="wf-step" href="#order-terms"><b>Keep the customer's terms, or set this order's own</b><span class="ui">Pricing</span></a>
+          <a class="wf-step" href="#order-summary"><b>Check the dates and summary, then add it</b><span class="ui">Add</span></a>
+          <a class="wf-step" href="#build"><b>Rebuild the model</b><span class="ui">Build model</span></a>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-variants">Adding a product with variants</h3>
+        <div class="wf" role="group" aria-label="Adding a product with variants">
+          <a class="wf-q" href="#variants-update"><span>Products screen says the costing is from before variants?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#variants-update"><b>Update the costing once</b><span class="ui">Update it now</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><span class="wf-on">carry on</span></div>
+          </div>
+          <a class="wf-step" href="#elements"><b>Make sure the elements and sources exist</b><span class="ui">Products → Elements</span></a>
+          <a class="wf-step" href="#sku"><b>Add or open the parent product, with its SKU</b><span class="ui">Products</span></a>
+          <a class="wf-step" href="#variants"><b>Name up to three options, such as Size</b><span class="ui">Variants</span></a>
+          <a class="wf-step" href="#variants"><b>Add a variant: option values and pack size</b><span class="ui">+ Add variant</span></a>
+          <a class="wf-step" href="#variants"><b>Change inherited elements or add its own</b><span class="ui">Change</span></a>
+          <a class="wf-step" href="#variant-cost"><b>Check its cost and price, then save</b><span class="ui">Save</span></a>
+          <a class="wf-step wf-opt" href="#analysis"><b>Report by product family or option</b><span class="ui">Analysis</span></a>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-import">Importing from QuickBooks</h3>
+        <p class="wf-cap">The order of imports</p>
+        <div class="wf" role="group" aria-label="The order of imports">
+          <a class="wf-step" href="#import"><b>Export the reports from QuickBooks Online as files</b><span class="ui">CSV or Excel</span></a>
+          <a class="wf-step" href="#import-targets"><b>Import customers and suppliers</b><span class="ui">Import data</span></a>
+          <a class="wf-step" href="#import-targets"><b>Import products</b><span class="ui">Import data</span></a>
+          <a class="wf-step" href="#import-targets"><b>Import orders</b><span class="ui">Import data</span></a>
+          <a class="wf-step" href="#build"><b>Build the model</b><span class="ui">Build model</span></a>
+        </div>
+        <p class="wf-cap">Each import</p>
+        <div class="wf" role="group" aria-label="Each import">
+          <a class="wf-step" href="#import-what"><b>Choose what to import and the source</b><span class="ui">What to import</span></a>
+          <a class="wf-step" href="#import-layout"><b>Check the layout and how dates are read</b><span class="ui">Layout</span></a>
+          <a class="wf-step" href="#import-columns"><b>Match the columns</b><span class="ui">Match the columns</span></a>
+          <a class="wf-q" href="#import-names"><span>Names not found?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#import-names"><b>Match each to a record, or create it</b><span class="ui">Names not found</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><span class="wf-on">carry on</span></div>
+          </div>
+          <a class="wf-step" href="#import-preview"><b>Check the preview, then import</b><span class="ui">Import</span></a>
+          <a class="wf-q" href="#import-undo"><span>Something wrong?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#import-undo"><b>Undo the import and try again</b><span class="ui">Previous imports → Undo</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><span class="wf-on">done</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-plan">Planning a budget or forecast version</h3>
+        <div class="wf" role="group" aria-label="Planning a budget or forecast version">
+          <a class="wf-step" href="#scenarios"><b>Choose the scenario and a version name, such as FC Q1-27</b><span class="ui">Scenarios and versions</span></a>
+          <a class="wf-step" href="#parameters"><b>Check the plan start and end</b><span class="ui">Business parameters</span></a>
+          <a class="wf-step" href="#orders"><b>Enter or import orders with that status and version</b><span class="ui">Orders</span></a>
+          <a class="wf-step" href="#overheads"><b>Add overheads for the scenario and version</b><span class="ui">Overheads</span></a>
+          <a class="wf-step" href="#payroll"><b>Add staff and planned hires</b><span class="ui">Payroll</span></a>
+          <a class="wf-step" href="#funding"><b>Add loans, equity or grants</b><span class="ui">Funding</span></a>
+          <a class="wf-step" href="#live-terms"><b>Check the contract terms (they're live)</b><span class="ui">Commercial terms</span></a>
+          <a class="wf-step" href="#build"><b>Build the model</b><span class="ui">Build model</span></a>
+          <a class="wf-step" href="#report-sheets"><b>Compare with the budget or the last forecast</b><span class="ui">Report sheets C4:C7</span></a>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-case">Testing a what-if with a parameter case</h3>
+        <div class="wf" role="group" aria-label="Testing a what-if with a parameter case">
+          <a class="wf-step" href="#build"><b>Build the Base model</b><span class="ui">Build model</span></a>
+          <a class="wf-step" href="#parameter-cases"><b>Add a case and name it</b><span class="ui">Parameter cases → + New case</span></a>
+          <a class="wf-step" href="#parameter-cases"><b>Change the parameters to test</b><span class="ui">Change a parameter…</span></a>
+          <a class="wf-step wf-opt" href="#case-terms"><b>Change a contract term in the case</b><span class="ui">Contract terms</span></a>
+          <a class="wf-step" href="#parameter-cases"><b>Set Modelled to Yes and save</b><span class="ui">Save</span></a>
+          <a class="wf-step" href="#build"><b>Rebuild the model</b><span class="ui">Rebuild model</span></a>
+          <a class="wf-step" href="#report-sheets"><b>Compare the case with Base</b><span class="ui">Report sheets C8</span></a>
+          <a class="wf-step wf-opt" href="#analysis"><b>Compare in detail</b><span class="ui">Analysis → Compare with</span></a>
+          <a class="wf-q" href="#cases"><span>Adopt the change?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#parameters"><b>Put the case's values into the Base parameters</b><span class="ui">Business parameters</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><a class="wf-step" href="#parameter-cases"><b>Set Modelled to No to keep it for later</b><span class="ui">Parameter cases</span></a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-reports">Building the model and reading the reports</h3>
+        <div class="wf" role="group" aria-label="Building the model and reading the reports">
+          <a class="wf-step" href="#build"><b>Open the reports screen</b><span class="ui">Build model &amp; financial reports</span></a>
+          <a class="wf-q" href="#build"><span>Never built, or Out of date?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#build"><b>Build the model</b><span class="ui">Build model</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><span class="wf-on">carry on</span></div>
+          </div>
+          <a class="wf-step" href="#report-sheets"><b>Pick scenario, version, case and currency</b><span class="ui">P&amp;L, Cash flow, Balance sheet</span></a>
+          <a class="wf-step" href="#analysis"><b>Ask a question: measures, breakdown, period</b><span class="ui">Analysis</span></a>
+          <a class="wf-step" href="#analysis-save"><b>Save it, or send it to a sheet</b><span class="ui">Save as report… · Send to sheet</span></a>
+          <a class="wf-step wf-opt" href="#dashboards"><b>Put saved reports on a dashboard</b><span class="ui">Dashboards</span></a>
+          <a class="wf-step wf-opt" href="#troubleshooting"><b>Figures look wrong?</b><span class="ui">Troubleshooting</span></a>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-user">Adding a user</h3>
+        <div class="wf" role="group" aria-label="Adding a user">
+          <a class="wf-step" href="#new-user"><b>Share the workbook with them</b><span class="ui">OneDrive or SharePoint</span></a>
+          <a class="wf-step" href="#install"><b>Install the panel on their computer</b><span class="ui">Installing Antic</span></a>
+          <a class="wf-q" href="#roles"><span>Does a ready-made role fit?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><span class="wf-on">carry on</span></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><a class="wf-step" href="#roles"><b>Set up a role and its levels</b><span class="ui">Users &amp; roles → Roles</span></a></div>
+          </div>
+          <a class="wf-step" href="#new-user"><b>Add them and choose their role</b><span class="ui">Users &amp; roles → Users → + New</span></a>
+          <a class="wf-step" href="#sign-in"><b>They sign in and choose a PIN</b><span class="ui">Sign-in</span></a>
+          <a class="wf-step wf-opt" href="#users"><b>Forgotten PIN: reset it</b><span class="ui">Reset PIN</span></a>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-contract">Changing a customer's or supplier's terms from a date</h3>
+        <div class="wf" role="group" aria-label="Changing a customer's or supplier's terms from a date">
+          <a class="wf-q" href="#terms"><span>Is the new term in the library?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><span class="wf-on">carry on</span></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><a class="wf-step" href="#terms"><b>Add the term and its values</b><span class="ui">Commercial terms</span></a></div>
+          </div>
+          <a class="wf-step" href="#entities"><b>Open the customer or supplier</b><span class="ui">Customers and suppliers</span></a>
+          <a class="wf-step" href="#new-contract"><b>Add the term to their contract</b><span class="ui">Add a term…</span></a>
+          <a class="wf-q" href="#new-contract"><span>A term of that kind applies already?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#new-contract"><b>Keep both and set the From date (or Replace it)</b><span class="ui">Keep both · Replace it</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><span class="wf-on">carry on</span></div>
+          </div>
+          <a class="wf-step" href="#live-terms"><b>Rebuild: plans use the new terms</b><span class="ui">Build model</span></a>
+        </div>
+      </div>
+
+      <div class="wf-block">
+        <h3 id="wf-older">Bringing an older workbook up to date</h3>
+        <div class="wf" role="group" aria-label="Bringing an older workbook up to date">
+          <a class="wf-step" href="#setup"><b>Open Workbook set-up</b><span class="ui">Administration → Workbook set-up</span></a>
+          <a class="wf-step" href="#setup"><b>Add what's missing and repair</b><span class="ui">Add what's missing · Repair</span></a>
+          <a class="wf-step wf-opt" href="#old-parts"><b>Remove parts left from earlier versions</b><span class="ui">Remove old parts</span></a>
+          <a class="wf-q" href="#xlsx"><span>File name ends in .xlsm?</span></a>
+          <div class="wf-branch">
+            <div class="wf-lane"><span class="wf-lbl">Yes</span><a class="wf-step" href="#xlsx"><b>Save it as .xlsx</b><span class="ui">File → Save As</span></a></div>
+            <div class="wf-lane"><span class="wf-lbl">No</span><span class="wf-on">carry on</span></div>
+          </div>
+          <a class="wf-step" href="#older-orders"><b>Let older plan orders follow the terms</b><span class="ui">Use contract terms for n orders…</span></a>
+          <a class="wf-step" href="#build"><b>Rebuild the model</b><span class="ui">Build model</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== 4 -->
+    <section>
+      <h2 id="key-ideas">4. Key ideas</h2>
+
+      <h3 id="scenarios">Scenarios and versions</h3>
+      <p>Every order, overhead and funding item belongs to a <b>scenario</b>:</p>
+      <table>
+        <tr><th>Scenario</th><th>Meaning</th></tr>
+        <tr><td>Budget</td><td>The plan agreed at the start of the year.</td></tr>
+        <tr><td>Forecast</td><td>What you now expect to happen.</td></tr>
+        <tr><td>Actual</td><td>What has happened.</td></tr>
+      </table>
+      <p>A <b>version</b> is an optional label that tells forecasts apart, such as <i>FC Q3-26</i>. Records with no version count in every version.</p>
+      <p>For orders, the scenario comes from the order <b>status</b>:</p>
+      <table>
+        <tr><th>Order status</th><th>Reported as</th></tr>
+        <tr><td>Budget, Blue Sky</td><td>Budget</td></tr>
+        <tr><td>Ordered, Prospect, LTF (latest thinking forecast)</td><td>Forecast</td></tr>
+        <tr><td>Firm, Quick Books</td><td>Actual</td></tr>
+      </table>
+
+      <h3 id="cases">Base and cases</h3>
+      <p>The <b>Base</b> case uses the values under Business parameters. A <b>parameter case</b> is a named set of changes to some of those parameters, for example <i>Price +5%</i> or <i>Slow payers</i>. Build model works out Base and every active case, so reports can show them side by side. Cases never change your data; they only change how it is modelled.</p>
+
+      <h3 id="inputs">Inputs and calculated columns</h3>
+      <p>Each table in the workbook has two kinds of column:</p>
+      <ul>
+        <li><b>Inputs</b> (bold headings): what you enter, through the panel or by import.</li>
+        <li><b>Calculated columns</b> (plain headings): worked out by Excel from the inputs, such as a product's cost or an order's value.</li>
+      </ul>
+      <p>Each record has an <b>ID</b> (such as <i>C012</i> for a customer or <i>P0045</i> for a product). Antic creates IDs for you. They link records together, so they never change and are never reused.</p>
+      <div class="box warn"><b class="lbl">Please don't</b>type over calculated columns, renumber IDs, or insert and delete rows in the tables by hand. Use the panel. If a calculation does go missing, <a href="#setup">Workbook set-up</a> can repair it.</div>
+
+      <h3 id="currencies">Currencies</h3>
+      <p>Every amount is kept in the <b>currency it was entered in</b>. Antic converts amounts only when you look at a report, where everything has to be in one currency.</p>
+      <ul>
+        <li><b>Defaults:</b> each customer, supplier and product has a default currency, chosen when it is added (the reporting currency to start with). A customer's or supplier's currency is kept as the <i>Currency</i> term in their contract.</li>
+        <li><b>Each entry</b> starts in the default and can be changed: an order starts in the customer's currency, an element source in its supplier's, an overhead in its supplier's.</li>
+        <li><b>Reports</b> are shown in the reporting currency (under Business parameters) unless you pick another: <i>Show in</i> on Analysis, cell E4 on the report sheets.</li>
+        <li><b>Rates:</b> each currency's rate to pounds is the average of its rates on the FX sheet (the FXRates table). Other pairs go through pounds: dollars to euros is dollars → pounds → euros. Every amount in a report uses the same rates, so the balance sheet still balances.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================================== 5 -->
+    <section>
+      <h2 id="trading">5. Trading data</h2>
+      <p>Enter trading data in this order the first time, because each step uses the ones before it: <b>commercial terms → customers and suppliers → products → orders</b>. The <a href="#wf-trading">workflow chart</a> shows the steps.</p>
+
+      <h3 id="terms">Commercial terms</h3>
+      <p>Commercial terms are a shared library of the conditions you trade on: how long customers take to pay, returns, fees, currency and so on. Each customer or supplier is then given the terms that apply to them.</p>
+      <ul>
+        <li><b>Name</b> and <b>Type</b>: the type is one of Payment, Returns, Fee, Discount, Settlement discount, Rebate, Deposit, Factoring, Royalty, Marketing contribution, Interest (late payment), Import duty, Currency, Penalty or Period.</li>
+        <li><b>Applies to</b>: customers, suppliers or all.</li>
+        <li><b>Parameters</b>: the values of the term. For every type in the table below, the screen shows exactly that type's parameters, with fixed names and units: fill in the values. Those marked * are needed; leave an optional one blank if it doesn't apply (a blank value isn't saved). Fee and Royalty are charged either per unit or as a share of sales: choose which under <span class="ui">Charged as</span>. Values are checked as you type (whole days, 0% to 100%, a 3-letter currency code, and Factoring's advance and fee together no more than 100%). The screen also says what the type does in the model.</li>
+        <li><b>Other parameters (not used by the model)</b>: a term saved before edition 2.6 may hold parameters its type doesn't read. They're listed under this heading, where you can remove them; nothing is removed for you.</li>
+        <li><b>Types of your own</b> (and Penalty and Period, which the model doesn't use) keep a free list: <span class="ui">+ Add parameter</span>, with a name, value and unit for each.</li>
+        <li><b>Used by</b> shows which customers and suppliers have the term.</li>
+      </ul>
+      <p>Different values mean a different term. For example, <i>30 days</i> and <i>60 days</i> are two Payment terms.</p>
+      <table>
+        <tr><th>Type</th><th>Parameters</th><th>What it does in the model</th></tr>
+        <tr><td>Payment</td><td>Days to pay · Counted from (Invoice date or End of month)</td><td>When each invoice is paid. <i>60 days, End of month</i> pays an invoice of 15 March on 30 May (31 March + 60 days). Used for customers, suppliers and overheads.</td></tr>
+        <tr><td>Returns</td><td>Max returns (%) · Return window (days after shipment)</td><td>Budget and Forecast orders expect this share back, credited when the window closes and taken off what the customer pays.</td></tr>
+        <tr><td>Fee</td><td>Amount per unit (in the order's currency) <i>or</i> Share of sales (%) · Unit name · Products (optional)</td><td>Budget and Forecast orders pay the fee, taken off what the customer pays. A customer can have <a href="#several-fees">several fees at once</a>; with a Products list, the fee is charged only on those products.</td></tr>
+        <tr><td>Discount</td><td>Discount (%)</td><td>A trade discount: Budget and Forecast orders with no discount of their own get this much off the list price. Reports show it as <i>Trade discounts</i> under Revenue.</td></tr>
+        <tr><td>Settlement discount</td><td>Discount (%) · Paid within (days after the invoice) · Take-up (% of invoices paid early)</td><td>For Budget and Forecast. The take-up share of each invoice is paid early, less the discount. For a customer, the discount is a finance cost; for a supplier (product purchases), it's finance income. <i>2%, 10 days, 50% take-up</i> on a £1,000 invoice: £490 arrives after 10 days, £500 on the payment term, and £10 is a finance cost.</td></tr>
+        <tr><td>Deposit</td><td>Deposit (%) · Days from order (negative = before the order date)</td><td>That share of each order, with its VAT, is paid on the order date plus the days; the rest on the payment term. Applies to every scenario. <i>30%, −14 days</i> on an order of 10 March: 30% on 24 February. Until the order is invoiced, a customer's deposit shows on the balance sheet as negative debtors (money received in advance). A supplier's Deposit term works the same way for product purchases.</td></tr>
+        <tr><td>Factoring</td><td>Advance (%) · Fee (%)</td><td>The customer's invoices are factored: the factor pays the advance when you invoice and the rest, less its fee, when the customer pays. The fee is a finance cost. Advance 0 and Fee 0 means <i>not factored</i>. Customers without a Factoring term use the Dashboard's factoring values. Applies to every scenario.</td></tr>
+        <tr><td>Rebate</td><td>Rebate (%) · Paid (Yearly, Quarterly or Monthly) · Threshold (optional) · Days after period end (default 30)</td><td>A share of a customer's net sales (or of product purchases from a supplier), for Budget and Forecast. It's built up month by month and paid after each period ends. Periods are counted from the plan start. With a threshold, a period whose sales stay below it earns nothing; once reached, the rebate is on all of that period's sales.</td></tr>
+        <tr><td>Currency</td><td>Currency</td><td>The default currency of the customer's or supplier's entries.</td></tr>
+        <tr><td>Royalty</td><td>Royalty (%) <i>or</i> Amount per unit · Products (optional) · Paid (Quarterly, Yearly or Monthly) · Days after period end (default 30)</td><td>Put it in the licensor's contract (a supplier). Budget and Forecast orders for the products listed owe the licensor a % of net sales or an amount per unit, built up month by month under Cost of sales (<i>Royalties</i>) and paid after each period. The Products parameter lists SKUs or product names separated by commas; without it, every product. An order with its own licence fee uses that instead. A licensor can have several royalty terms, for example one per range.</td></tr>
+        <tr><td>Marketing contribution</td><td>Contribution (%) · Paid · Days after period end</td><td>A share of the customer's Budget and Forecast net sales that you pay towards their marketing. Shown under Overheads (<i>Marketing contributions</i>) and paid after each period.</td></tr>
+        <tr id="import-duty"><td>Import duty</td><td>Duty (%) · Charge per unit (£, optional) · Days to pay (default 0)</td><td>Put it on an overseas supplier, or as a default for a supplier type (for example all <i>Overseas</i> suppliers). Goods from that supplier cost their net price plus the duty: a % of the cost in GBP plus the charge per unit (clearance, freight). This <b>landed cost</b> decides which source is an element's most expensive, so it can raise a product's base cost and list price. In the model the supplier is still paid the net cost on its own terms, and the duty is its own <i>Import duty</i> line under Cost of sales, paid to customs in GBP the given days after the purchase. Applies to every scenario. One Import duty term per supplier at a time.</td></tr>
+        <tr><td>Interest (late payment)</td><td>Days late · Interest rate (% a year, optional)</td><td>The customer or supplier usually pays this many days after the due date. Every scenario's payment dates move, including overheads from that supplier. With an interest rate, Budget and Forecast invoices that aren't factored also carry interest for those days: income from a customer, a cost to a supplier. Interest terms made before December 2026 need a <i>Days late</i> parameter to have an effect.</td></tr>
+        <tr><td>Penalty, Period</td><td>Your own</td><td>Not used by the model.</td></tr>
+      </table>
+      <h4 id="default-terms">Default terms</h4>
+      <p><span class="ui">Default terms…</span> sets terms that apply to every customer (or supplier) of a type, or to all of them, when their own contract has no term of that kind. For example: all Key Account customers pay in 60 days, and every customer has 50% sale or return. Each default can have From and To dates.</p>
+      <div class="box note"><b class="lbl">Which term applies</b>For each kind of term, Antic takes the first of: the order's own value (discount, returns and unit fee) → the customer's or supplier's own contract, in force on the order date → the default for their type → the default for all customers or all suppliers.</div>
+      <p id="live-terms">Terms are <b>live</b>: Budget and Forecast orders aren't given a copy of the terms. Each uses the terms in force on its order date, as they stand when the model is built, so changing a term, a contract or a default changes the plan at the next Build model. Actual orders take only what's on the order (their payment date still follows the payment term).</p>
+
+      <h3 id="entities">Customers and suppliers</h3>
+      <p>Customers and suppliers share one screen. Choose a relationship (Customer or Supplier) when you add one; it can't be changed afterwards because it sets the ID (C… or V…).</p>
+      <ul>
+        <li><b>Name</b>, <b>Type</b> (for example Retailer, Fairs or Manufacturer: the types are in the EntityTypes list) and <b>Status</b> (Target, Current, On Stop, Red, Amber, Green).</li>
+        <li><b>Currency</b>: their default currency. It is kept as the <i>Currency</i> term in their contract (a <i>Trading currency</i> term is made for a currency that has none yet). Their orders, element sources and overheads start in it.</li>
+        <li><b>Contract terms</b>: pick terms from the library with <i>Add a term…</i> and remove them with ×. Each term has optional <b>From</b> and <b>To</b> dates; blank means always.</li>
+        <li>Under the terms, <i>From the defaults</i> lists the default terms that fill in any kind the contract leaves out.</li>
+      </ul>
+      <p id="new-contract"><b>A new contract from a date.</b> Add the new term. If one of that kind already applies, Antic asks whether to <i>Replace it</i> (for every order) or <i>Keep both</i>. Keep both gives the new term a From date of the 1st of next month and the old one a To date of the day before; change the dates to when the new contract starts. Orders dated before the change keep the old term. Two terms of the same kind can't cover the same dates, except fees (below).</p>
+      <p id="several-fees"><b>Several fees at once.</b> A customer can have any number of Fee terms running together, for example a listing fee per unit, an EPOS data charge as a share of sales and a warehouse charge. Adding a second fee doesn't ask to replace the first. Every fee valid on the order date applies, each as its own <b>Customer fees</b> line in the Ledger, tagged with its term, so <i>Contract term</i> in Analysis shows each one. Give a fee a <b>Products</b> list (SKUs or names, separated by commas) to charge it only on those products. The customer's own fees replace any default fees: default fees (for their type, then for all customers) apply only when the customer has no fee of their own on that date. On an order, <span class="ui">Set for this order</span> replaces all the term fees with the order's own fee.</p>
+      <p>Without a Payment term of their own or from the defaults, a customer or supplier is treated as paying immediately, plus any debtor or creditor delay set in the parameters.</p>
+
+      <h3 id="products">Products</h3>
+      <p>The Products screen has two views: <span class="ui">Products</span> and <span class="ui">Elements</span>.</p>
+      <h4 id="elements">Elements and sources</h4>
+      <p>An <b>element</b> is something a product is made from or costs: a material, a card, a finish, a fee. Each element has one or more <b>supplier sources</b>, each with a supplier, lead time, currency, status and its <b>price breaks</b>. Choosing the supplier fills in its currency, which you can change; the costs are kept in that currency.</p>
+      <p id="price-breaks"><b>Price breaks</b> are "from this quantity, this unit cost" rows. A source needs at least one, and can have as many as the supplier offers: <span class="ui">+ Add break</span> adds a row, × removes one. The smallest quantity is the supplier's <b>minimum order</b>, and its cost is the worst case used for the product's cost and price. A <a href="#stock">stock purchase</a> uses the break its quantity reaches: with breaks at 1,000+ £0.80 and 5,000+ £0.60, 6,000 units cost £0.60 each. (The workbook keeps a copy of the first three breaks in the Element sources table's Q1–Q3 columns; the full list is the SourcePrices table on the Stock sheet. Edit breaks here, not in those columns.)</p>
+      <h4>Products</h4>
+      <ul>
+        <li><b>Name</b>, <b>SKU</b>, <b>Margin</b> (gross margin on the selling price), <b>Status</b>, <b>Currency</b> (of its cost and price) and <b>Description</b>. (The old <b>Opening stock</b> field isn't used by the model: stock is held by element, under <a href="#stock">Stock</a>.)</li>
+        <li><b>Elements (bill of materials)</b>: the elements the product uses and how many of each per product.</li>
+        <li><b>Cost and price</b> show what the workbook will calculate.</li>
+      </ul>
+      <h4 id="sku">SKUs (product codes)</h4>
+      <p>Every product has an <b>SKU</b>: your own short code for it, such as <code>CRD-0012</code>. It is shown in the product list, chosen on orders, matched by imports and available in reports. You can search the product list by SKU.</p>
+      <ul>
+        <li>An SKU is upper case, up to 30 characters: letters, digits and <code>- . _ /</code>, with no spaces. Each SKU belongs to one product only.</li>
+        <li><span class="ui">Next code</span> fills in the next free number after the letters you've typed (type <code>CRD</code> and it gives, say, <code>CRD-0013</code>). With nothing typed, it takes the first letters of the product name.</li>
+        <li>If some products have no SKU, the product list says so; <span class="ui">Assign SKUs</span> gives them all the next free codes after a prefix you choose, in name order. You can change any of them afterwards.</li>
+        <li>Changing an SKU is safe: orders and costings link to the product itself (its hidden ID), not to the SKU.</li>
+      </ul>
+      <div class="box tip"><b class="lbl">Tip</b>If your products already have codes in QuickBooks, Shopify or on their labels, use the same codes here, so imports match them automatically.</div>
+      <h4 id="variants">Variants (sizes, finishes and packs)</h4>
+      <p>A <b>variant</b> is a version of a product with its own SKU: a large size, a gold-foil finish, a pack of 6. The product it comes from is its <b>parent</b>. The parent is an ordinary product that you can still sell; together they make a <b>product family</b>.</p>
+      <ol class="steps">
+        <li>Open the parent product. Under <b>Variants</b>, give up to three <b>options</b>, such as <i>Size</i> and <i>Finish</i>, and save.</li>
+        <li>Click <span class="ui">+ Add variant</span>. Enter a value for each option (for example <i>Large</i> and <i>Gold foil</i>) and, for a pack, the <b>pack size</b>.</li>
+        <li>The name (<i>Flat card (Large, Gold foil)</i>) and SKU (<code>FLT-0012-LAR-GOL</code>) are made from the parent's and follow the options until you type your own. The margin starts as the parent's; the currency is always the parent's.</li>
+        <li>Under <b>Elements</b>, the variant shows what it takes <i>from the parent</i>. Click <span class="ui">Change</span> on one to give the variant its own quantity (0 leaves it out), or add elements of its own, such as a bigger card or a gift box. Save.</li>
+      </ol>
+      <div class="box note" id="variant-cost"><b class="lbl">How a variant is costed</b>Its own elements, plus each of the parent's elements it hasn't changed, times the pack size. A pack of 6 with its own box costs 6 × the parent's elements + the box. Because the parent's elements are used live, a cost change on the parent flows to every variant.</div>
+      <p>Variants appear under their parent in the product list, and the parent lists its variants. Orders, imports and prices treat a variant like any other product. A parent that has variants can't be deleted until they are. Reports can show figures by <b>product family</b> and by each option, for example revenue by <i>Size</i> across every product.</p>
+      <p id="variants-update">In a workbook from before December 2026, the Products screen may say the cost calculation is from before variants. Click <span class="ui">Update it now</span> (or run Workbook set-up) once, so Excel costs variants the same way. The same message appears in a workbook from before import duty (December 2026); updating adds the landed cost columns (DutyPct, DutyUnit, LandedQ1GBP) to the element sources.</p>
+      <div class="box note"><b class="lbl">How cost and price are worked out</b>
+        <ul>
+          <li>Each element is costed at its <b>most expensive active source</b>, using its first price break's unit cost converted into the product's currency at the current rates. A source whose supplier has an <a href="#import-duty">Import duty</a> term counts at its <b>landed cost</b> (net + duty), shown under its cost as <i>Landed £…: net £… + duty …</i>. If two sources cost the same, the first in the list is used.</li>
+          <li>Product cost = the sum of (element cost × quantity per product).</li>
+          <li>List price = cost ÷ (1 − margin). So a cost of £6 at a 40% margin gives a list price of £10.</li>
+          <li>The product's lead time is its longest element lead time. In the model, each supplier is paid for its own elements, in its own currency, on its own payment terms.</li>
+        </ul>
+      </div>
+      <div class="box warn"><b class="lbl">Check</b>A product with no elements, or whose elements have no active source, costs £0, so its price and every order for it show £0.</div>
+
+      <h3 id="stock">Stock</h3>
+      <p>Stock is held by <b>element</b>, because elements are what suppliers sell: an envelope used by forty cards is one stock line. A product's stock is shown as how many the elements on hand <b>can make</b>. The Stock screen has seven views.</p>
+      <ul>
+        <li><b>Position</b>: choose a scenario, a version (or every version) and a date. For each element it shows the opening stock, what's been delivered by that date, what's in stock and its value at cost (landed, in GBP), and what's still on order with the next delivery date. Underneath are the products the stock can make. This view shows stock bought and adjusted (the <b>Adjusted</b> column), before sales: the stock left after sales is on the balance sheet and the Reports screen after <span class="ui">Build model</span>, and on the Stock-take view.</li>
+        <li><b>Purchases</b>: <span class="ui">+ New</span> buys either <b>an element</b> or <b>a product</b>. A product purchase becomes one purchase per element, in the quantities that many products need (rounded up to whole units), with the product's SKU and quantity as the reference.
+          <ul>
+            <li><b>Supplier</b>: a rule (<i>Worst case: highest landed cost</i>, <i>Cheapest landed cost for this quantity</i> or <i>Shortest lead time</i>) picks the source when you save, or choose a source yourself. The list shows each source's lead time and first price break.</li>
+            <li><b>Unit cost</b>: blank uses the <a href="#price-breaks">price break</a> the quantity reaches; type a cost to override it. The card underneath shows the break used, the landed cost (with any import duty), the total, and the saving against the first break. It warns when the quantity is below the supplier's minimum order.</li>
+            <li><b>Scenario</b> (Budget, Forecast, Actual or All) and <b>Version</b> (blank = every version) say which plans the purchase belongs to. <b>Status</b> is Ordered or Received.</li>
+            <li><b>Delivery date</b>: blank = the order date + the source's lead time.</li>
+          </ul></li>
+        <li id="stock-rules"><b>Rules</b>: keep an element (or each element of a product) in stock in the Budget and Forecast. Build model plans the purchases.
+          <ul>
+            <li><b>Method</b>:
+              <ul>
+                <li><i>Keep at least a minimum level</i>: on the 1st of each month, if the stock expected by the time a purchase could arrive is below the minimum, buy back up to it.</li>
+                <li><i>Cover months of sales ahead</i>: keep enough for that many months of sales after the purchase arrives, plus a buffer %.</li>
+                <li><i>Buy a fixed quantity each month</i>.</li>
+                <li><i>No regular buying</i>: only says what to do when an order is short.</li>
+              </ul></li>
+            <li><b>Supplier</b>: worst case, cheapest for the quantity, shortest lead time, or a named source. Every purchase is at least the supplier's minimum order and costs the price break its quantity reaches, so larger, less frequent purchases show the saving from buying in volume.</li>
+            <li><b>If an order needs more than is in stock</b>: <i>Buy the shortfall for the order</i>, or <i>Replenish stock in time for the order</i>, which plans a purchase to arrive by its shipment date. If the plan starts too late to order in time, it arrives after the shipment and the plan says so.</li>
+            <li><b>Planned loss a year</b> (optional): the share of this stock lost in a year in the plans. Blank uses the business parameter <a href="#stock-loss">Stock loss (planned)</a>.</li>
+            <li>A product's rule applies to each of its elements in the quantities one product needs. Stock is held by element, so stock of an element shared with other products serves their sales too. An element's own rule comes first.</li>
+          </ul></li>
+        <li><b>Planned</b>: click <span class="ui">Work out planned purchases</span> to see what the rules, and orders whose Supply is <i>From stock, replenishing if short</i>, buy in the Budget or Forecast, with the order date, quantity, supplier, cost, delivery date and why. Saving such an order adds nothing to Stock purchases: its replenishment appears here. Above the list, <b>Orders supplied from stock</b> shows each of those orders and what happened: how many element units came from stock, from planned purchases or were bought for the order, or why nothing was planned (an Actual order, no shipment date, a product with no elements, or an element with no active source). Planned purchases are in the model (cash flow, balance sheet) whenever it's built. <span class="ui">Firm up</span> turns one into an ordinary stock purchase you can edit, which then stays whatever the rules or sales do later.</li>
+        <li id="stock-take"><b>Stock-take</b>: compare what is really on the shelf with what the model says, and correct it.
+          <ol>
+            <li>Choose the <b>count date</b> (the count is the stock at the close of that day: that day's shipments are out, its deliveries are in), the scenario whose book stock you compare with (usually <b>Actual</b>) and the version.</li>
+            <li>Click <span class="ui">Work out book stock</span>. It works the model out as Build model does, without writing anything, and lists each element with its book quantity and cost. <i>With stock</i> lists the elements the book says you hold; <i>All elements</i> lists every element, to count stock the model doesn't know about.</li>
+            <li><span class="ui">🖨 Count sheet</span> prints a sheet for the people counting, with or without the book quantities.</li>
+            <li>Type the <b>counted</b> quantities. The variance in units and £ (at the book cost) shows as you type, with the totals lost and found. Elements left blank aren't counted and keep their book figure. Under <i>Count finished products</i>, a product counted adds its elements to their counts (its quantity × what one product needs): count loose elements as well under <i>Count elements</i>. You can also paste counts from a spreadsheet or scanner list: an element name, or a product SKU or name, then the quantity on each line.</li>
+            <li><b>Corrects</b> says which scenarios the count resets: <i>Actual and Forecast</i> (the usual choice: the Budget stays as it was set), Actual, Forecast, Budget or every scenario.</li>
+            <li><span class="ui">Save stock-take</span> writes one line per element counted. Saving again for the same date replaces them. <b>Saved stock-takes</b> lists them, with <span class="ui">Open</span> and <span class="ui">Delete</span>.</li>
+          </ol>
+          The count stores the quantity counted, not the difference. At each Build model the stock is reset to what was counted and the difference is worked out again, so if a purchase or order before the count is entered later, the stock after the count stays as counted and the variance changes instead. The saved list marks a stock-take whose book stock has changed since it was counted.</li>
+        <li><b>Adjustments</b>: add or remove stock with a reason, outside a stock-take: <i>Damaged</i>, <i>Lost or stolen</i>, <i>Obsolete (write-off)</i>, <i>Samples and promotion</i>, <i>Found</i> or <i>Other</i>. Negative units remove stock and positive units add it. A gain can have its own unit cost; blank uses the cost of the element's latest stock, or else its worst-case landed cost. <b>Corrects</b> works as for a stock-take. The saved stock-take lines are listed here too, under <i>Stock-take lines</i>.</li>
+        <li><b>Opening stock</b>: each element's stock at the plan start, with its unit cost (blank = today's worst-case landed cost). If your products had an opening stock on the Products screen, the Position view offers to copy it to their elements.</li>
+      </ul>
+      <div class="box note" id="stock-model"><b class="lbl">How stock works in the model</b>
+        <ul>
+          <li><b>Buying stock</b>: the supplier is owed the cost from the delivery date and paid on their terms (deposit, payment days, end of month, settlement discount, days late). Import duty is paid to customs and becomes part of the stock's cost. The purchase isn't a cost in the P&amp;L: it's money turned into stock, shown under <i>Paid for stock</i> in the cash flow and as <b>Stock (at cost)</b> on the balance sheet.</li>
+          <li><b>Selling from stock</b>: when an order ships, each element is taken from the stock delivered by then, oldest first, at the cost actually paid for it. That is its cost of sales, under the element's <a href="#cogs-model">type and nominal code</a> with <i>Supply</i> = From stock, and stock goes down. No cash moves.</li>
+          <li><b>Not enough stock</b>: whatever stock can't cover is bought for that order, at the price break its quantity reaches, unless the order's Supply or the element's <a href="#stock-rules">stock rule</a> says to replenish.</li>
+          <li><b>Opening stock</b> is in every scenario from the plan start, shown with equity as <i>Opening stock</i> (it isn't profit).</li>
+          <li>Each scenario and version has its own stock: opening stock, plus the purchases in that scenario (or in All) for that version (or with no version). The <span class="ui">Cost price adjust</span> parameter changes Budget and Forecast purchases.</li>
+          <li><b>Stock-takes and adjustments</b>: a loss comes out of the oldest stock first, at what it cost; a gain is new stock on its date. Either is booked at cost as <i>Stock adjustments</i> under Cost of sales (no cash, no VAT), with its reason, and stock on the balance sheet goes down or up. Orders and stock rules after the date work from the corrected stock, so a count that finds stock missing brings purchases forward. A loss larger than the stock held is limited to the stock held, with a warning. Analysis has the measures <i>Stock adjustments</i>, <i>Element units adjusted</i> and <i>Shrinkage</i> (the net loss ÷ cost of sales from stock), and the dimension <i>Stock adjustment reason</i>.</li>
+          <li id="stock-loss"><b>Planned loss</b>: in the Budget and Forecast, the business parameter <span class="ui">Stock loss (planned)</span> (Business parameters → Trading) writes off a year's share of the stock held: at the end of each month, the stock held × the rate ÷ 12 comes out of the oldest stock at cost, as <i>Stock adjustments</i> with the reason <i>Planned loss</i>. A stock rule's own <i>Planned loss a year</i> replaces it for that rule's elements, and stock rules buy the loss back. A parameter case can change it (under Stock): the case's rate then applies to every element, replacing the rules' rates too, so you can compare, say, 1% with 5%. Actuals never have a planned loss. The ready-made Stock dashboard has a chart of stock adjustments by reason (<span class="ui">Add ready-made reports</span> adds it to an existing Stock dashboard).</li>
+          <li id="not-stocked"><b>Elements that aren't stock</b>: a charge such as a licence or a fee per unit isn't held on a shelf. Each element type has a <b>Stocked</b> setting (the types <i>Fees</i> and <i>Licence Fee</i> start as not stocked), and each element can override its type on Products → Elements (<span class="ui">Stock</span>: <i>As its type</i>, <i>Held in stock</i> or <i>Not stocked</i>; <span class="ui">Change it for every … element</span> changes the type). A non-stocked element is always bought for the order when the product ships, from its supplier and on their terms, whatever the order's Supply or the stock rules say. It's left out of Position, Purchases, Opening stock, Rules, Stock-take, Adjustments and "can make", and is never planned, written off or counted. Product cost and price still include it. If stock rows were entered for an element that later becomes not stocked, the model ignores them and Position lists them with <span class="ui">Remove them</span>.</li>
+          <li>Returns don't go back into stock yet.</li>
+        </ul></div>
+
+      <h3 id="orders">Orders</h3>
+      <p>Orders are sales and returns, in any scenario. The screen has four cards and a live summary.</p>
+      <table>
+        <tr><th>Card</th><th>What you enter</th></tr>
+        <tr><td>Order</td><td>Type (Sale or Return) · Status (which sets the scenario) · Version · Order date · Frequency (Lump-Sum, Monthly or Quarterly) and Repeats · Description</td></tr>
+        <tr><td>Customer and product</td><td>Start typing to search: a product can be found by its SKU or its name. Quantity and currency: the order starts in the customer's currency and is kept in the currency chosen. The customer's terms are shown under their name. · <b>Supply</b>: <i>From stock first, then as the stock rule says</i> (the usual choice: see <a href="#stock-model">how stock works</a>), <i>From stock, replenishing if short</i>, or <i>Bought for this order</i> (never from stock).</td></tr>
+        <tr><td>Pricing</td><td>Cost per unit and list price (from the product; when the order's currency differs from the product's, the list price is converted at today's rate, kept with the order and can be changed) · <b>Discount</b>: <i>From the customer's terms</i>, or <i>Set for this order</i> (a %) · or <i>Override sell price</i>, which ignores any discount · Licence fee (per unit or %) · <b>Unit fee</b>: <i>From the customer's terms</i>, or <i>Set for this order</i> (per unit or %) · <b>Returns of unsold stock</b>: <i>From the customer's terms</i>, <i>Set for this order</i> (the % expected back and the return window in days) or <i>No returns</i>. Under each choice, the screen shows what the terms currently give.</td></tr>
+        <tr><td>Dates</td><td>Delivery is the order date + the product lead time, unless you tick <i>Set the delivery date</i> · Ship after delivery (days). The strip below shows delivery, shipment, when the supplier is paid and when the customer pays.</td></tr>
+      </table>
+      <p id="order-summary">The <b>Order summary</b> shows revenue, returns, the customer's rebate, product cost, fees, gross profit and margin as you type. A rebate with a threshold is shown as if it is earned. Expected settlement discounts are noted under the summary: they're a finance cost, so they don't change gross profit. Under the customer's name you'll see their payment term, settlement discount and rebate.</p>
+      <p><b>Repeats</b>: a Monthly order with 12 repeats is the same order placed every month for a year, starting on the order date.</p>
+      <p id="order-terms"><b>Terms on orders.</b> A new order uses the customer's terms (see <a href="#default-terms">which term applies</a>), so a later change to their contract updates it. The terms in force on the order date apply, and each repeat uses the terms in force on its own date. Choose <i>Set for this order</i> only for an order agreed on different terms. Actual orders use only what's on the order.</p>
+      <p id="older-orders">Orders entered before 3 December 2026 have the returns and fee of that time typed on them. Above the order list, <span class="ui">Use contract terms for n orders…</span> clears them from the Budget and Forecast orders shown, so those orders follow the terms from then on. It also clears a 0% discount where the customer has a Discount term (0% used to be filled in on every order). A discount other than 0% is kept.</p>
+      <div class="box note"><b class="lbl">Excel's own columns</b>The Orders sheet's Order Value, Returns Value, Unit Fees, Gross Profit and Customer Settlement Date columns show only what's typed on the order (so a discount from the terms isn't in Order Value). Build model works out the terms (with end-of-month, dated contracts and defaults), so the reports are the place to see their full effect. The same goes for product cost: Order Cost uses the first price break, while Build model takes stock and price breaks into account.</div>
+
+      <h3 id="import">Import data</h3>
+      <p>Import data brings records in from QuickBooks Online, a CSV or text file, or cells selected in Excel. Nothing is written until you click <span class="ui">Import</span>, and every import can be undone.</p>
+      <table>
+        <tr id="import-targets"><th>You can import</th><th>Matched on</th><th>Notes</th></tr>
+        <tr><td>Orders</td><td>Source reference (your chosen columns, such as invoice number, plus product)</td><td>Importing the same file again updates those orders instead of adding them twice. Products are found by SKU (from an SKU column, if there is one) or by name.</td></tr>
+        <tr><td>Customers and suppliers</td><td>Relationship and name</td><td>Payment terms such as "Net 45" or "Due on receipt", and currency, become contract terms. Missing terms can be created.</td></tr>
+        <tr><td>Products</td><td>SKU, if given; otherwise name</td><td>A product matched by SKU can be renamed by the import, and one matched by name can be given an SKU. Margin from a margin column, or from price and cost, or a default. A cost creates one element with one supplier source.</td></tr>
+      </table>
+      <ol class="steps">
+        <li id="import-what"><b>What to import</b>: choose the target and the source (file, pasted cells or the Excel selection). Saved mappings can be picked here.</li>
+        <li id="import-layout"><b>Layout</b>: Antic finds the heading row and skips report titles and "Total" lines. In QuickBooks reports, a line with just a name (such as the customer) becomes a <i>(Group heading)</i> column. Check how dates are read; UK order is preferred.</li>
+        <li id="import-columns"><b>Match the columns</b>: Antic guesses which column is which; correct any it got wrong and set the values to use for every record (for example status and version for orders).</li>
+        <li id="import-names"><b>Names not found</b>: match each unknown customer, supplier or product to an existing record, or let Antic create it. Matches are remembered when you save the mapping.</li>
+        <li id="import-preview">Check the preview (new, updated, unchanged, problems) and click <span class="ui">Import</span>.</li>
+      </ol>
+      <p id="import-undo"><b>Previous imports</b> lists every import with its counts. <span class="ui">Undo</span> removes what it added, puts back what it changed, and keeps any customer or term that something else now uses.</p>
+      <p>Importing needs Edit permission on Import and on the screen being imported into.</p>
+    </section>
+
+    <!-- ================================================================== 6 -->
+    <section>
+      <h2 id="costs">6. Costs &amp; funding</h2>
+
+      <h3 id="overheads">Overheads</h3>
+      <p>Operating costs other than payroll and the cost of products: rent, software, professional fees, travel and so on.</p>
+      <ul>
+        <li><b>Description</b>, <b>Account</b> (from the chart of accounts) and optional <b>Supplier</b>.</li>
+        <li><b>Amount</b> net of VAT, per occurrence. A negative amount is a refund or credit. <b>VAT rate</b> and <b>Currency</b> (choosing a supplier fills in theirs).</li>
+        <li><b>Scenario</b> and optional <b>Version</b>.</li>
+        <li><b>Frequency</b> (Lump sum, Monthly, Quarterly, Annual), the <b>Date</b> and, for repeating costs, <b>Until</b> (blank = to the plan end).</li>
+        <li><b>Paid after</b>: days between the cost and its payment.</li>
+      </ul>
+      <p>The total at the top of the list sums the overheads shown.</p>
+
+      <h3 id="payroll">Payroll</h3>
+      <p>One record per employee: name, role, scenario (all scenarios, or one only), start date and end date (blank while employed), the currency they are paid in, salary, bonus, employer pension %, healthcare and other benefits.</p>
+      <p>The model adds employer National Insurance using the thresholds and rates under Business parameters, and applies the <i>Pay review</i> parameter to salaries. The <b>Monthly cost</b> card shows the result.</p>
+      <div class="box note"><b class="lbl">Privacy</b>Only roles with Payroll permission see individual employees. Others see payroll as a total in reports and Analysis.</div>
+
+      <h3 id="funding">Funding</h3>
+      <p>Money put into the business: <b>Equity</b> (share capital), <b>Loans</b> (repaid with interest) and <b>Grants</b> (not repaid). For each, give the investor or lender, the amount and its currency, scenario, how often it is received and when. For a loan, also give the yearly interest rate and the number of months it is repaid over. Repayments are equal and monthly, starting the month after the money arrives.</p>
+    </section>
+
+    <!-- ================================================================== 7 -->
+    <section>
+      <h2 id="modelling">7. Modelling</h2>
+
+      <h3 id="parameters">Business parameters</h3>
+      <p>These settings drive the whole model. They are saved in the <i>Model Parameters Dashboard</i> sheet. Change a value and click <span class="ui">Save changes</span>; <span class="ui">Undo changes</span> puts back the saved values.</p>
+      <table>
+        <tr><th>Group</th><th>Parameters</th></tr>
+        <tr><td>Plan</td><td>Plan start · Plan end · Current report date (not used by the model yet) · Opening bank (in the reporting currency)</td></tr>
+        <tr><td>Trading</td><td>Sell price adjust and Cost price adjust: a % change to all product prices or costs · Stock loss (planned): a year's share of stock lost in the plans (see <a href="#stock-loss">planned loss</a>)</td></tr>
+        <tr><td>Overheads</td><td>Overheads adjust · Marketing adjust · Marketing spend (% of revenue)</td></tr>
+        <tr><td>Payroll</td><td>Pay review · National Insurance thresholds (weekly) and rates</td></tr>
+        <tr><td>Cash flow</td><td>Debtor delay and Creditor delay: days added to customers' and suppliers' payment terms · Factored on delivery and on settlement: the share of revenue received early through invoice factoring, for customers with no Factoring term</td></tr>
+        <tr><td>General</td><td>Reporting currency (the default for new records and for reports; see <a href="#currencies">Currencies</a>) · VAT rate</td></tr>
+      </table>
+
+      <h3 id="parameter-cases">Parameter cases</h3>
+      <p>Cases let you test strategies without touching your data or the Base parameters.</p>
+      <ol class="steps">
+        <li>Click <span class="ui">+ New case</span> and give it a short <b>name</b> (it appears in reports) and a description.</li>
+        <li>Under <b>Parameter changes</b>, choose <i>Change a parameter…</i> and enter the value for this case. The Base value is shown beside it.</li>
+        <li>Set <b>Modelled</b> to <i>Yes</i> to include it in Build model, or <i>No</i> to keep it without running it.</li>
+        <li>Save, then rebuild the model.</li>
+      </ol>
+      <p id="case-terms"><b>Changing a term in a case.</b> The list of parameters also has a <i>Contract terms</i> group: every number in a term the model uses, such as <i>Volume rebate: Rebate</i> or <i>Payment Terms - 30 days: Days to pay</i>. A case can change it, and every customer or supplier on that term gets the change in that case only.</p>
+      <p>Changes apply to Budget and Forecast. Actuals are never changed, except by cash timing (payment delays, payment terms and factoring) and payroll. <span class="ui">Duplicate</span> copies a case as a starting point for another.</p>
+      <div class="box tip"><b class="lbl">Example</b>A case called <i>Price +5%, slow payers</i> with Sell price adjust = 5% and Debtor delay = 30 days shows whether a price rise still leaves enough cash if customers pay a month later.</div>
+    </section>
+
+    <!-- ================================================================== 8 -->
+    <section>
+      <h2 id="reports">8. Reports &amp; dashboards</h2>
+
+      <h3 id="build">Build model</h3>
+      <p>Open <b>Build model &amp; financial reports</b> and click <span class="ui">Build model</span> (or <span class="ui">Rebuild model</span>). Antic turns the orders, overheads, payroll and funding into monthly amounts in the <b>Ledger</b> sheet, for Base and every active case. It then rewrites the report sheets and refreshes any saved reports that were sent to a sheet.</p>
+      <p>The screen shows when the model was last built. <b>Out of date</b> means data or parameters have changed since; rebuild before relying on the figures.</p>
+
+      <h3 id="report-sheets">The report sheets</h3>
+      <p>Build model writes four sheets: <b>P&amp;L</b>, <b>Income &amp; expenditure</b>, <b>Cash flow</b> and <b>Balance sheet</b>. Links to them appear on the Build model screen. At the top of each sheet, the yellow cells choose what it shows:</p>
+      <table>
+        <tr><th>Cell</th><th>Choice</th></tr>
+        <tr><td>C4, C5</td><td>The scenario and version to show</td></tr>
+        <tr><td>C6, C7</td><td>The scenario and version to compare with</td></tr>
+        <tr><td>C8</td><td>The case (Base or one of your cases)</td></tr>
+        <tr><td>E4</td><td>The currency the sheet is shown in (the reporting currency to start with)</td></tr>
+      </table>
+      <p>Your choices are kept when the model is rebuilt. The sheets are formulas over the Ledger, so they change as soon as you pick something else.</p>
+
+      <h3 id="analysis">Analysis</h3>
+      <p>Analysis answers questions such as "gross profit by customer type, by quarter, Forecast compared with Budget". Build a report from four cards:</p>
+      <table>
+        <tr><th>Card</th><th>Choices</th></tr>
+        <tr><td>Show</td><td>Any of: revenue, sales (at list price, before returns and discounts), returns, discounts and rebates, cost of sales, gross profit and margin, payroll, overheads, finance costs, other income, net profit and margin, units sold, average selling price, orders, cash in, cash out, net cash flow, closing bank, lowest bank, funding needed · <b>Stock</b> (see <a href="#stock-reports">stock reports</a>)</td></tr>
+        <tr><td>Data</td><td>Case, scenario and version · <i>Break down by</i> customer type, customer, product, supplier, order status, P&amp;L section, line, account, source, scenario, version, case, <b>product family</b>, <b>element</b>, each variant <b>option</b> (such as Size) or <b>contract term</b> (what each term costs: returns, fees, discounts, settlement discounts and rebates) · <i>Only include</i> filters · <i>Show in</i>: the currency of the figures</td></tr>
+        <tr><td>Period and comparison</td><td>The whole plan, a year or your own months · figures as a total, or by month, quarter or year · <i>Compare with</i> another case, scenario or version</td></tr>
+        <tr><td>Present as</td><td>Key figures (tiles), a written summary, charts (with a choice of type) and a table</td></tr>
+      </table>
+      <ul id="analysis-save">
+        <li><span class="ui">Save as report…</span> keeps the report so you can open it again or put it on a dashboard. Saved reports can be renamed, copied (<span class="ui">Save as…</span>) and deleted.</li>
+        <li><span class="ui">Send to sheet</span> writes the report, with Excel charts, to its own worksheet, to print or share. Sheets made this way are refreshed by each Build model.</li>
+      </ul>
+      <p>Analysis reads the Ledger, so build the model first.</p>
+      <h4 id="stock-reports">Stock reports</h4>
+      <table>
+        <tr><th>Measure</th><th>What it is</th></tr>
+        <tr><td>Stock value (at cost)</td><td>Stock at the end of each period, at the landed cost paid. Can be broken down by element or supplier.</td></tr>
+        <tr><td>Stock bought</td><td>What went into stock in the period (with import duty).</td></tr>
+        <tr><td>Cost of sales from stock / bought for orders</td><td>Product cost split by where it came from.</td></tr>
+        <tr><td>Element units from stock / bought for orders, Share of units from stock</td><td>The same split in element units, and the share that came from stock.</td></tr>
+        <tr><td>Volume saving</td><td>What buying at the price break each purchase reached saved, compared with buying the same units at the first price break.</td></tr>
+        <tr><td>Days of stock cover</td><td>Stock at the end of the period ÷ the period's cost of sales per day.</td></tr>
+        <tr><td>Stock turn</td><td>The period's cost of sales ÷ the stock at its end: how many times the stock was used up.</td></tr>
+        <tr><td>Capital tied up in stock</td><td>Stock, less what's still owed to suppliers for stock purchases, plus deposits paid for stock not yet delivered. It's negative when suppliers haven't been paid for stock already sold.</td></tr>
+        <tr><td>Slow-moving stock</td><td>The stock of elements neither used for a sale nor delivered in the last 3 months.</td></tr>
+      </table>
+      <p><b>Holding stock or buying for orders?</b> Under <a href="#cases">Parameter cases</a>, a case can set <i>Stock rules</i> to 0 (no planned purchases) and <i>Stored stock purchases in plans</i> to 0. Build model then works out that case as if everything were bought for each order. Compare its gross profit, volume saving and lowest bank with Base, for example with the ready-made report <i>Holding stock or buying for orders, by case</i>.</p>
+
+      <h3 id="dashboards">Dashboards</h3>
+      <p>A dashboard shows several saved reports together on one page. Create a dashboard, give it a name and description, and choose the reports on it and their order. Each report shows as it was saved in Analysis.</p>
+      <p><span class="ui">Add ready-made reports</span> adds a starter set and two dashboards: <b>Overview</b> (headline figures, cash, profit trend, customers, overheads and cases) and <b>Stock</b> (key stock figures, stock and capital tied up by month, stock by element, stock bought and volume saving by supplier, and holding stock against buying for orders by case). It only adds what isn't there already. The ready-made reports show each scenario's main version (the one most of its orders have). Ready-made reports added before 8 December 2026 show "No version": choose the version in Analysis and save, or delete them and add them again.</p>
+
+      <h3 id="print">Printing, PDF and PowerPoint</h3>
+      <p>Reports and lists can be printed, saved as a PDF or turned into a PowerPoint presentation. Look for the <span class="ui">🖨</span> button:</p>
+      <table>
+        <tr><th>Screen</th><th>What it prints</th></tr>
+        <tr><td>Analysis</td><td>The report on screen (<span class="ui">🖨 Print / PowerPoint</span>): what it covers, key figures, summary, charts and tables, as chosen under <i>Present as</i></td></tr>
+        <tr><td>Dashboards</td><td>The whole dashboard, one section per report</td></tr>
+        <tr><td>Reports</td><td>The headline figures for the chosen scenario</td></tr>
+        <tr><td>Orders</td><td>Every order the list shows (scenario, version and search), not only the first 200, with their total value</td></tr>
+        <tr><td>Customers and suppliers</td><td>The listed records with type, status, currency and contract terms</td></tr>
+        <tr><td>Products</td><td>Products with SKU, options, cost, margin and price, or elements with their sources (whichever the list shows)</td></tr>
+      </table>
+      <p>The button opens a print page. In Excel it opens in its own window; in a web browser, in a new tab. On it:</p>
+      <ul>
+        <li><span class="ui">Print or save as PDF</span> opens the print dialog. Choose a printer, or <i>Save as PDF</i> (on a Mac, <i>PDF</i> at the bottom of the dialog) to make a PDF. Pages are A4.</li>
+        <li><span class="ui">Landscape</span> turns the pages sideways. It's ticked for you when a table has months across. Tables too wide for the page are split, each part keeping the row names.</li>
+        <li><span class="ui">PowerPoint (.pptx)</span> makes a 16:9 presentation and downloads it: a title slide, then a slide for the key figures, the summary, each chart (as a picture) and each table (12 rows a slide). The text and tables can be edited in PowerPoint.</li>
+        <li><span class="ui">Open in my browser</span> (in Excel) opens the same page in your web browser. Use it if printing or the download does nothing in Excel's window, as can happen on some Macs.</li>
+      </ul>
+      <p>The report goes to the print page inside the computer: it isn't sent to the Antic web site or anywhere else. A very large list may be too long to open in the browser that way; filter or search the list first.</p>
+    </section>
+
+    <!-- ================================================================== 9 -->
+    <section>
+      <h2 id="admin">9. Administration</h2>
+
+      <h3 id="users">Users &amp; roles</h3>
+      <p>The <b>Users</b> tab lists everyone who can sign in. For each user: name (as shown on the sign-in list), optional email, role, and whether they can sign in. <span class="ui">Reset PIN</span> makes them choose a new PIN at their next sign-in. Setting <i>Can sign in</i> to No keeps the record but stops them signing in.</p>
+      <p id="roles">The <b>Roles</b> tab sets what each role can do on each screen:</p>
+      <table>
+        <tr><th>Level</th><th>Allows</th></tr>
+        <tr><td>None</td><td>The screen isn't shown</td></tr>
+        <tr><td>View</td><td>Can look, can't change</td></tr>
+        <tr><td>Edit</td><td>Can add and change (on Build model: can build; on Analysis and Dashboards: can save)</td></tr>
+        <tr><td>Manage</td><td>Can also delete</td></tr>
+      </table>
+      <p>Four roles are ready-made:</p>
+      <table>
+        <tr><th>Role</th><th>For</th></tr>
+        <tr><td>System admin</td><td>Can change anything, including users and roles. Always has Manage everywhere and can't be changed.</td></tr>
+        <tr><td>Power user</td><td>Can change everything except users and roles; can view Workbook set-up.</td></tr>
+        <tr><td>Data enterer</td><td>Enters trading data, overheads and funding, and can import; views the model and reports.</td></tr>
+        <tr><td>General user</td><td>Views data and reports, but not payroll, accounts, import or administration.</td></tr>
+      </table>
+      <p>You can change the ready-made roles (except System admin) or add your own.</p>
+      <h4 id="new-user">Adding a new user</h4>
+      <ol class="steps">
+        <li><b>Access to the file:</b> share the Antic workbook with them (for example through OneDrive).</li>
+        <li><b>Install the panel</b> on their computer, once (see <a href="#install">Installing Antic on a computer</a>).</li>
+        <li><b>Add them in Antic:</b> an administrator opens <span class="ui">Administration → Users &amp; roles → Users → + New</span>, enters their name, chooses a role, leaves <i>Can sign in</i> as Yes and clicks <span class="ui">Save</span>.</li>
+        <li><b>First sign-in:</b> they open the workbook and the panel, choose their name and pick a PIN of 4 to 12 digits.</li>
+      </ol>
+
+      <h3 id="accounts">Accounts &amp; groups</h3>
+      <p>The chart of accounts used for overheads and for cost of sales. <b>Groups</b> (such as Premises or Professional fees) each belong to a P&amp;L section (Cost of sales, Payroll, Overheads, Finance or Other income). <b>Accounts</b> each belong to a group, and can have a <b>Nominal code</b> (the code in your accounting system, for example 5000), shown before the name. Reports total by section, group and account.</p>
+      <h4 id="cogs-model">Cost of sales: the Trading account</h4>
+      <p>The <b>Cost of sales</b> tab sets up how product costs are split in the Trading account.</p>
+      <ul>
+        <li><b>Types and codes:</b> each group in the Cost of sales section is a <b>type</b> (a line of the Trading account), and its accounts are the <b>nominal codes</b> under it. <span class="ui">Set it up</span> adds the standard types (Direct product costs, Packaging and freight, Direct sales costs, Fees and licensing, Direct production costs) and a starter code under each, listing every change first. It renames the template's old groups COGS-MAT, COGS-DEL and COGS-LAB to the matching types, and never changes a type or code that's already set up.</li>
+        <li><b>Element types:</b> each element type has a <b>default nominal code</b> (and its <a href="#not-stocked">Stock</a> setting). Every element of that type uses it, unless the element has its own code on Products → Elements (<span class="ui">Nominal code</span>: <i>As its type</i>, or a code).</li>
+        <li><b>The default:</b> anything without a code goes to the first code under Direct product costs.</li>
+        <li><b>In the model:</b> each element's cost is booked under its type (the Line) and code (the Account), whether it came from stock or was bought for the order (the new Ledger column <b>Supply</b> says which). Import duty, licence fees typed on an order, royalties, rebates and stock adjustments keep their own lines. Totals don't change: only the split.</li>
+        <li><b>Reports:</b> the P&amp;L and Income &amp; expenditure sheets list Cost of sales by type, in the order above. <span class="ui">Add ready-made reports</span> adds a <b>Trading account</b> dashboard: the key figures, cost of sales by type and by nominal code, each with <i>Cost of sales as % of revenue</i>, and by month. In Analysis, break down by <i>Line</i> for types and <i>Account</i> for codes.</li>
+      </ul>
+
+      <h3 id="feedback">Feedback</h3>
+      <p>Anyone signed in can note a <b>bug</b>, an <b>improvement</b>, a <b>new feature</b>, a <b>question</b> or an <b>observation</b> in a few seconds, from whatever screen they are on.</p>
+      <ol class="steps">
+        <li>Click <b>💬</b> at the top right of the panel, or press <b>Ctrl+Shift+F</b>.</li>
+        <li>Choose the kind and write a note. For a bug, say what you did and what happened.</li>
+        <li>Antic attaches where you are: the screen, the record open on it (such as the order or product), the panel version, your name and the time. For a bug it also attaches the last error message the panel showed, if any. Untick <i>Attach where I am</i> to leave these out.</li>
+        <li>Click <span class="ui">Save</span> (or press Ctrl+Enter). You stay where you were; the note gets a reference such as <code>FB-7K3Q2M</code>.</li>
+      </ol>
+      <p>Notes are kept in the <b>Feedback</b> table on the Feedback sheet of the workbook. <span class="ui">Administration → Feedback</span> lists them, newest first, filtered by status and kind. Click one to read it in full and change its <b>status</b>: Open, Planned, Done or Won't do. <span class="ui">Copy as text</span> copies the items listed, ready to paste into an email to whoever looks after Antic.</p>
+      <p><b>When a new version arrives,</b> the items it deals with are marked <i>Done</i>, with the version, the next time the panel opens. Nothing is deleted: done items simply drop out of the <i>Open and planned</i> list.</p>
+      <div class="box note"><b class="lbl">Who can do what</b>Everyone signed in can add feedback, even with view-only access. Changing an item's status needs Edit on Feedback, and deleting needs Manage.</div>
+
+      <h3 id="setup">Workbook set-up</h3>
+      <p>Workbook set-up checks that the workbook has every Antic table and name, and that each table still has all its calculations and readable headings.</p>
+      <ul>
+        <li><b>Missing</b> marks a table that isn't there. <span class="ui">Add what's missing</span> adds it, empty.</li>
+        <li><b>Repair</b> marks a table that has lost calculations, has hard-to-read headings, or is missing a column added in a newer version of Antic (such as the product SKU). <span class="ui">Repair</span> puts them right without changing your entries. After an update to Antic it can also mark <i>calculations to update</i> (for example for currencies); Repair rewrites those columns.</li>
+        <li>When all is well it says <i>This workbook is complete</i>.</li>
+      </ul>
+      <h4 id="old-parts">Parts left over from earlier versions</h4>
+      <p>Workbooks made before December 2026 may still have parts that nothing uses: the Commentary sheet, some unused names and lists, and three Dashboard rows (Start Year, Report Month and the Budget YES/NO flag). Workbook set-up then shows <i>Left over from earlier versions</i>. <span class="ui">Remove old parts</span> removes them after asking you, and your entries are not changed. To keep a copy first, save the workbook under another name.</p>
+      <p id="xlsx">Antic doesn't use macros. If your file name ends in <b>.xlsm</b>, choose File → Save As (or Save a Copy) → <i>Excel Workbook (.xlsx)</i>. This drops the old macros, so the file opens without a macro warning, on Windows, Mac and the web alike.</p>
+    </section>
+
+    <!-- ================================================================== 10 -->
+    <section>
+      <h2 id="excel">10. Working in the workbook directly</h2>
+      <p>You can look at, sort, filter and copy anything in the workbook, and build your own sheets that read from the tables. To keep the model sound:</p>
+      <ul>
+        <li>Enter and change data through the panel. It checks what you type and keeps the links between records.</li>
+        <li>Don't rename tables, columns or sheets, and don't move the tables.</li>
+        <li>Don't type in calculated columns or in the Ledger and report sheets: they are rewritten by Build model.</li>
+        <li>The <i>Lists</i> sheet feeds the drop-down lists; leave it as it is.</li>
+        <li>Keep a copy before making large changes, and use version history in OneDrive if you need to go back.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================================== 11 -->
+    <section>
+      <h2 id="troubleshooting">11. Troubleshooting</h2>
+      <table>
+        <tr><th>What you see</th><th>What to do</th></tr>
+        <tr><td>An order's value or a product's price is £0</td><td>Check the product has elements, each with an active supplier source and at least one price break. If it does, run Administration → Workbook set-up and click Repair if offered.</td></tr>
+        <tr><td>Reports don't show recent changes</td><td>Build model shows <i>Out of date</i>: click Rebuild model.</td></tr>
+        <tr><td>A screen is missing from the home screen</td><td>Your role doesn't include it. Ask an administrator.</td></tr>
+        <tr><td>Save buttons are missing</td><td>Your role can view but not change this screen.</td></tr>
+        <tr><td>The Delete button is greyed out</td><td>The record is in use. Hover over the button to see why.</td></tr>
+        <tr><td>Forgotten PIN</td><td>Ask an administrator to reset it.</td></tr>
+        <tr><td>The panel still shows an old version</td><td>Close the panel and open it again. It checks for a newer version each time it opens.</td></tr>
+        <tr><td>"Set-up finished with problems"</td><td>The workbook works, but some calculations or drop-downs weren't added. Note the message and tell whoever supports Antic.</td></tr>
+        <tr><td>A notice on the home screen says tables need repairing</td><td>Open Workbook set-up and click Repair.</td></tr>
+      </table>
+      <p>When reporting a problem, say which screen you were on, what you did, what happened, and the panel version from the bottom of the home screen.</p>
+    </section>
+
+    <!-- ================================================================== 12 -->
+    <section>
+      <h2 id="glossary">12. Glossary</h2>
+      <dl class="glossary">
+        <dt>Base</dt><dd>The model using the Business parameters as they stand, with no case applied.</dd>
+        <dt>Case (parameter case)</dt><dd>A named set of parameter changes, modelled alongside Base.</dd>
+        <dt>Commercial term</dt><dd>A reusable condition of trade, such as 30 days to pay, with its parameter values.</dd>
+        <dt>Creditor delay / debtor delay</dt><dd>Extra days added to when suppliers are paid, or customers pay, on top of their terms.</dd>
+        <dt>Element</dt><dd>A component or cost that goes into a product, bought from one or more supplier sources.</dd>
+        <dt>Factoring</dt><dd>Receiving part of an invoice's value early from a finance company.</dd>
+        <dt>Gross margin</dt><dd>Gross profit as a share of revenue.</dd>
+        <dt>Ledger</dt><dd>The sheet Build model writes: every amount in the model, by month, scenario and case. All reports read from it.</dd>
+        <dt>LTF</dt><dd>Latest thinking forecast: an order status reported as Forecast.</dd>
+        <dt>Scenario</dt><dd>Budget, Forecast or Actual.</dd>
+        <dt>SKU</dt><dd>Stock keeping unit: your own code for a product, such as CRD-0012.</dd>
+        <dt>Source (supplier source)</dt><dd>A supplier's offer for an element: lead time, currency and price breaks.</dd>
+        <dt>Version</dt><dd>A label that tells forecasts apart, such as FC Q3-26.</dd>
+      </dl>
+    </section>
+
+    <!-- ================================================================== end -->
+    <section>
+      <h2 id="this-manual">About this manual</h2>
+      <p>This manual grows with Antic. Each edition notes what changed.</p>
+      <table>
+        <tr><th>Edition</th><th>Date</th><th>Changes</th></tr>
+        <tr><td>1</td><td>01/12/2026</td><td>First edition: all entry screens, import, modelling, reports, administration and workbook set-up.</td></tr>
+        <tr><td>1.1</td><td>02/12/2026</td><td>Product SKUs: the SKU field, Next code and Assign SKUs; orders and imports find products by SKU; Product SKU in reports; Workbook set-up adds new columns.</td></tr>
+        <tr><td>1.2</td><td>02/12/2026</td><td>Installing Antic on a Mac, on the web and on Windows; adding a new user.</td></tr>
+        <tr><td>1.3</td><td>02/12/2026</td><td>Removing parts left over from earlier versions; saving as .xlsx without macros.</td></tr>
+        <tr><td>1.4</td><td>03/12/2026</td><td>Currencies: amounts kept in the currency entered; default currencies for customers, suppliers and products; converted list prices on orders; reports in any currency; suppliers paid on their own terms.</td></tr>
+        <tr><td>1.5</td><td>03/12/2026</td><td>Contract terms: what each type of term does; end-of-month payment; dated contracts; default terms by customer or supplier type; live returns, fees and payment on orders; <i>Use contract terms</i> for older orders.</td></tr>
+        <tr><td>1.6</td><td>04/12/2026</td><td>Discounts and rebates: trade discount, settlement discount and rebate terms; the Discount choice on orders; cases that change a term; Analysis by contract term and the Discounts and rebates measure.</td></tr>
+        <tr><td>1.7</td><td>04/12/2026</td><td>Tacheter is renamed <b>Antic</b> (Angie n Tony Intelligent Comparison), with a new icon. Nothing else changes: workbooks, sign-ins and saved settings carry on as before.</td></tr>
+        <tr><td>1.8</td><td>04/12/2026</td><td>Deposit and Factoring terms: deposits for customers and suppliers, and factoring per customer, with the Dashboard values as the default.</td></tr>
+        <tr><td>1.9</td><td>04/12/2026</td><td>Royalty, Marketing contribution and late payment (Interest) terms; royalties in the order summary's Licence and royalties line.</td></tr>
+        <tr><td>2.0</td><td>04/12/2026</td><td>SKU variants: options, Add variant, pack sizes, elements inherited from the parent; reports by product family and option.</td></tr>
+        <tr><td>2.1</td><td>04/12/2026</td><td>Workflow charts for the main tasks, each step linked to its section.</td></tr>
+        <tr><td>2.2</td><td>05/12/2026</td><td>For Microsoft 365 administrators: deploying Antic to an organisation from its manifest address, what Antic does with your data, and sharing the workbook on OneDrive or SharePoint.</td></tr>
+        <tr><td>2.3</td><td>05/12/2026</td><td>Feedback: the 💬 button and Ctrl+Shift+F, the Feedback screen, and items marked done when a new version arrives.</td></tr>
+        <tr><td>2.4</td><td>06/12/2026</td><td>Printing, PDF and PowerPoint from Analysis, Dashboards, Reports and the Orders, Customers and suppliers and Products lists.</td></tr>
+        <tr><td>2.5</td><td>07/12/2026</td><td>Import duty terms for suppliers: landed cost decides an element's most expensive source; the Import duty line in reports.</td></tr>
+        <tr><td>2.6</td><td>08/12/2026</td><td>Commercial terms: each built-in type shows a fixed set of parameters (Charged as for Fee and Royalty), with checks as you type; older extra parameters are listed separately.</td></tr>
+        <tr><td>2.7</td><td>08/12/2026</td><td>Stock (step 1): the Stock screen (position, purchases of elements or products, opening stock) and any number of price breaks per supplier source.</td></tr>
+        <tr><td>2.8</td><td>08/12/2026</td><td>Stock (step 2): orders take stock first (oldest first, at the cost paid) and buy the rest at the price break reached; stock purchases paid on supplier terms; Stock on the balance sheet and cash flow; the order's Supply choice.</td></tr>
+        <tr><td>2.9</td><td>08/12/2026</td><td>Stock (step 3): stock rules (minimum level, months of cover, monthly repeat; replenish when short), planned purchases worked out at Build model, the Planned view with Firm up.</td></tr>
+        <tr><td>3.0</td><td>08/12/2026</td><td>Stock (step 4): stock measures in Analysis (value, cover, turn, capital tied up, volume saving, slow-moving), the Element breakdown, the Stock dashboard, and cases that switch stock buying off. Ready-made reports now show each scenario's main version.</td></tr>
+        <tr><td>3.1</td><td>09/12/2026</td><td>Orders with Supply <i>From stock, replenishing if short</i> are replenished even before there is any stock, purchase or rule; Stock → Planned shows what happened to each of them.</td></tr>
+        <tr><td>3.2</td><td>09/12/2026</td><td>Stock-takes and stock adjustments: the Stock-take and Adjustments views, the <i>Stock adjustments</i> line under Cost of sales, and the shrinkage measures.</td></tr>
+        <tr><td>3.3</td><td>09/12/2026</td><td>Planned stock loss: the business parameter <i>Stock loss (planned)</i>, a rate on each stock rule, a parameter case for it, and the <i>Stock adjustments by reason</i> chart on the Stock dashboard.</td></tr>
+        <tr><td>3.4</td><td>10/12/2026</td><td>Elements that aren't stock: the <i>Stocked</i> setting on element types and elements; licences and fees are always bought for the order.</td></tr>
+        <tr><td>3.5</td><td>11/12/2026</td><td>Cost of sales by type and nominal code: nominal codes on accounts, the Cost of sales tab (set-up and element type defaults), a code on each element, the Trading account on the P&amp;L sheets and a ready-made Trading account dashboard.</td></tr>
+        <tr><td>3.6</td><td>12/12/2026</td><td>Several fees at once: a customer can have any number of Fee terms together, each its own Customer fees line; fees can be limited to products; the customer's own fees replace the default fees.</td></tr>
+      </table>
+      <p class="muted">To make a PDF, click <b>Print or save as PDF</b> at the top of the page and choose <i>Save as PDF</i> (or <i>Microsoft Print to PDF</i>) as the printer.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Contents: built from the headings, so new sections appear by themselves
+  (function () {
+    var heads = document.querySelectorAll('main section h2, main section h3');
+    var toc = document.getElementById('toc');
+    var printList = document.querySelector('#print-contents ol');
+    var links = [];
+    heads.forEach(function (hd, i) {
+      if (!hd.id) hd.id = 's' + i;
+      var li = document.createElement('li');
+      li.className = hd.tagName.toLowerCase();
+      var a = document.createElement('a');
+      a.href = '#' + hd.id; a.textContent = hd.textContent;
+      li.appendChild(a); toc.appendChild(li); links.push({ a: a, li: li, hd: hd });
+      var pl = document.createElement('li'); pl.className = li.className; pl.textContent = hd.textContent; printList.appendChild(pl);
+    });
+    // search: filters the contents by heading and by the text under each heading
+    var find = document.getElementById('find');
+    find.addEventListener('input', function () {
+      var q = find.value.trim().toLowerCase(), any = false;
+      links.forEach(function (l) {
+        var text = l.hd.textContent.toLowerCase();
+        if (q && text.indexOf(q) < 0) {
+          // also look in the content up to the next heading
+          var n = l.hd.nextElementSibling, body = '';
+          while (n && !/^H[23]$/.test(n.tagName)) { body += ' ' + n.textContent; n = n.nextElementSibling; }
+          text = body.toLowerCase();
+        }
+        var hit = !q || text.indexOf(q) >= 0;
+        l.li.classList.toggle('hide', !hit); any = any || hit;
+      });
+      document.getElementById('nohits').style.display = any ? 'none' : 'block';
+    });
+    // highlight the section being read
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) links.forEach(function (l) { l.a.classList.toggle('on', l.hd === e.target); });
+        });
+      }, { rootMargin: '0px 0px -75% 0px' });
+      links.forEach(function (l) { io.observe(l.hd); });
+    }
+  })();
+</script>
+</body>
+</html>

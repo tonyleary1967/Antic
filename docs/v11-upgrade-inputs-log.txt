@@ -1,0 +1,47 @@
+﻿Upgrade inputs: C:\Users\tonyl\OneDrive\Documents\TACHE\TACHETER\TACHE TOOL V11 - addin test.xlsm  (28/11/2026 09:30)
+Read: 33 accounts, 28 groups, 204 overhead rows, 10 employees
+Removed sheet Sales_LTF
+Removed sheet Sales_Budget
+Removed sheet Sales_Actual
+Removed sheet COGS_LTF
+Removed sheet OOC_LTF
+Removed sheet OOC_Budget
+Removed sheet OOC_Actual
+Removed sheet OOC_Forecast
+Removed sheet Data Prep
+  account 'Bad debt' given group BadDebt WO
+  account 'Bank charges' given group BNK_CHG
+  account 'Interest Paid' given group INT_EXP
+  account 'Meals and entertainment' given group GENERAL_ADMIN
+  account 'Novuna GBP facility fee' given group BNK_CHG
+  account 'Novuna USD facility fee' given group BNK_CHG
+  account 'Office Supplies' given group GENERAL_ADMIN
+  account 'Paypal Fees' given group BNK_CHG
+  account 'Consultancy Fees' given group PROF_FEES
+Accounts: 28 groups, 33 accounts
+  overhead row 49 'Vehicle Costs' 83.33: credit, stored as a negative cost
+  overhead row 108 'Office Supplies' 470.39: credit, stored as a negative cost
+  overhead row 124 'Vehicle Costs' 3.79: credit, stored as a negative cost
+  drop overhead row 201 'TestDesc': no scenario ('')
+  drop overhead row 202 'sede': no scenario ('')
+  note: 3 Actual rows were positive in the old table (refunds or credits) - kept as negative costs
+Overheads: 202 rows kept of 204
+  employee 'Jemma Brock' has no salary yet
+  employee 'Sam Knott' has no salary yet
+Employees: 10
+Funding: empty (the sample New Capital row was dropped)
+  delete name _AcctGroup
+  delete name _CostTypes
+  delete name _NC
+  delete name _TxCategory
+  Plan_End and OPENING_BANK now point to the Model Parameters Dashboard (D6, D10)
+Check AccountGroups: 28 rows, 0 error cells
+Check Accounts: 33 rows, 0 error cells
+Check Overheads: 202 rows, 0 error cells
+Check Employees: 10 rows, 0 error cells
+Check Funding: 1 rows, 0 error cells
+Check Entities: 915 rows, 0 error cells
+Check Orders: 3 rows, 0 error cells
+Check Products: 3 rows, 0 error cells
+Overheads total 96,995.00
+Lists sheet now has lists up to column AH

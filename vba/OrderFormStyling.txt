@@ -1,0 +1,169 @@
+' ============================================================================
+' Order entry form - styling, override, live summary and validation.
+' Paste into the order UserForm's code module. Control names are examples:
+' rename them to match the real form. See docs/order-entry-redesign.md.
+'
+' Set each control's Tag in the designer: in | ro | ov | kpi | primary | hint
+' ============================================================================
+Option Explicit
+
+Private Const C_TEXT As Long = &H333333        ' dark grey
+Private Const C_MUTED As Long = &H777777       ' label grey
+Private Const C_BORDER As Long = &HC8C8C8
+Private Const C_OVERRIDE As Long = &HF3F3F3    ' light grey box
+Private Const C_PRIMARY As Long = &H6F4F1F     ' dark blue (BGR order)
+Private Const C_GREEN As Long = &H2E7D32
+
+Private mLoading As Boolean
+
+Private Function UIFont() As String
+    #If Mac Then
+        UIFont = "Helvetica Neue"
+    #Else
+        UIFont = "Segoe UI"
+    #End If
+End Function
+
+Private Sub StyleForm()
+    Dim c As MSForms.Control
+    Me.BackColor = vbWhite
+
+    For Each c In Me.Controls
+        On Error Resume Next                    ' not every control has every property
+        c.Font.Name = UIFont
+        c.Font.Size = 9
+        c.ForeColor = C_TEXT
+
+        Select Case LCase$(c.Tag)
+            Case "in"                           ' editable
+                c.BackColor = vbWhite
+                c.BorderStyle = fmBorderStyleSingle
+                c.BorderColor = C_BORDER
+                c.SpecialEffect = fmSpecialEffectFlat
+            Case "ov"                           ' calculated but overridable
+                c.BackColor = C_OVERRIDE
+                c.BorderStyle = fmBorderStyleSingle
+                c.BorderColor = C_BORDER
+                c.SpecialEffect = fmSpecialEffectFlat
+                c.Locked = True
+            Case "ro"                           ' calculated - plain text label
+                c.BackStyle = fmBackStyleTransparent
+            Case "hint"
+                c.ForeColor = C_MUTED
+                c.Font.Size = 8
+            Case "kpi"
+                c.Font.Size = 14
+                c.Font.Bold = True
+                c.ForeColor = C_GREEN
+            Case "primary"
+                c.BackColor = C_PRIMARY
+                c.ForeColor = vbWhite
+                c.Font.Bold = True
+        End Select
+
+        If TypeOf c Is MSForms.Frame Then
+            c.BackColor = vbWhite
+            c.BorderColor = C_BORDER
+            c.SpecialEffect = fmSpecialEffectFlat
+            c.ForeColor = C_MUTED
+        End If
+        On Error GoTo 0
+    Next c
+
+    cmdSave.Default = False                     ' Enter shouldn't save mid-entry
+    cmdCancel.Cancel = True                     ' Esc = Cancel
+End Sub
+
+Private Sub UserForm_Initialize()
+    mLoading = True
+    StyleForm
+    ' ... load lookups (FillComboFiltered etc.) and defaults here
+    mLoading = False
+    Recalc
+End Sub
+
+' Override checkbox unlocks the sell price box
+Private Sub chkManualSell_Click()
+    txtSellPrice.Locked = Not chkManualSell.Value
+    txtSellPrice.BackColor = IIf(chkManualSell.Value, vbWhite, C_OVERRIDE)
+    If Not chkManualSell.Value Then Recalc
+End Sub
+
+' Updates the order summary. Call from every input's Change event.
+' Raw numbers for read-only labels are kept in .Tag; .Caption holds the formatted text.
+Private Sub Recalc()
+    Dim qty As Double, sell As Double, cost As Double
+    Dim rev As Double, ret As Double, lic As Double, comm As Double, totCost As Double, profit As Double
+
+    If mLoading Then Exit Sub
+    qty = Val(txtQty.Value)
+    cost = Val(lblUnitCost.Tag)
+
+    If chkManualSell.Value Then
+        sell = Val(Replace(Replace(txtSellPrice.Value, "£", ""), ",", ""))
+    Else
+        sell = Round(Val(lblListPrice.Tag) * (1 - Val(txtDiscount.Value) / 100), 2)
+        mLoading = True
+        txtSellPrice.Value = Format(sell, "£#,##0.00")
+        mLoading = False
+    End If
+
+    rev = qty * sell
+    If chkReturns.Value Then ret = rev * Val(txtReturnsPct.Value) / 100
+    If chkLicence.Value Then
+        If cboLicenceType.Value = "%" Then
+            lic = (rev - ret) * Val(txtLicence.Value) / 100
+        Else
+            lic = qty * Val(txtLicence.Value)
+        End If
+    End If
+    If chkCommission.Value Then comm = qty * Val(txtCommission.Value)
+
+    totCost = qty * cost + lic + comm
+    profit = rev - ret - totCost
+
+    lblRevenue.Caption = Format(rev, "£#,##0.00")
+    lblReturns.Caption = Format(-ret, "£#,##0.00;-£#,##0.00")
+    lblNetRevenue.Caption = Format(rev - ret, "£#,##0.00")
+    lblTotalCost.Caption = Format(totCost, "£#,##0.00")
+    lblProfit.Caption = Format(profit, "£#,##0.00;-£#,##0.00")
+    If rev - ret <> 0 Then
+        lblMargin.Caption = Format(profit / (rev - ret), "0.0%") & " margin"
+    Else
+        lblMargin.Caption = ""
+    End If
+    lblProfit.ForeColor = IIf(profit < 0, RGB(163, 45, 45), C_GREEN)
+End Sub
+
+Private Sub txtQty_Change():        Recalc: End Sub
+Private Sub txtDiscount_Change():   Recalc: End Sub
+Private Sub txtSellPrice_Change():  Recalc: End Sub
+Private Sub txtLicence_Change():    Recalc: End Sub
+Private Sub txtCommission_Change(): Recalc: End Sub
+Private Sub txtReturnsPct_Change(): Recalc: End Sub
+Private Sub chkReturns_Click():     Recalc: End Sub
+Private Sub chkLicence_Click():     Recalc: End Sub
+Private Sub chkCommission_Click():  Recalc: End Sub
+Private Sub cboLicenceType_Change(): Recalc: End Sub
+
+' Outlines a control in red when bad. Returns bad.
+Private Function MarkInvalid(ctl As MSForms.Control, bad As Boolean) As Boolean
+    ctl.BorderColor = IIf(bad, RGB(226, 75, 74), C_BORDER)
+    MarkInvalid = bad
+End Function
+
+Private Sub cmdSave_Click()
+    Dim errs As Long
+    If MarkInvalid(cboCustomer, cboCustomer.ListIndex = -1) Then errs = errs + 1
+    If MarkInvalid(cboProduct, cboProduct.ListIndex = -1) Then errs = errs + 1
+    If MarkInvalid(txtQty, Val(txtQty.Value) <= 0) Then errs = errs + 1
+    If errs > 0 Then
+        lblStatus.Caption = "Fill in the fields outlined in red"
+        Exit Sub
+    End If
+    ' ... write the order with AddRowByName (TableHelpers.bas)
+End Sub
+
+Private Sub cmdCancel_Click()
+    Unload Me
+End Sub

@@ -1,0 +1,19 @@
+{
+  "_note": "Where Antic is published. tools/build-publish.ps1 -Channel live|test reads this. live is what the businesses use; test is only for trying a build first. Until the own domain is ready, live stays at the old address; then set live.baseUrl, live.domain and live.repo (see docs/hosting.md, 'Moving to the domain').",
+  "live": {
+    "baseUrl": "https://tonyleary1967.github.io/tacheter",
+    "domain": "",
+    "repo": "tacheter",
+    "id": "80e166db-71b4-4215-bcfb-c1dae6ab2b50",
+    "name": "Antic",
+    "catalogFile": "manifest.xml"
+  },
+  "test": {
+    "baseUrl": "https://tonyleary1967.github.io/antic-test",
+    "domain": "",
+    "repo": "antic-test",
+    "id": "99b3b095-7c1d-49fc-aef4-a172fc63ed67",
+    "name": "Antic (test)",
+    "catalogFile": "manifest-test.xml"
+  }
+}

@@ -1,0 +1,306 @@
+﻿### CoA  [sheet: CoA]  ref H4:K37  rows~33
+   - ID   = TEXT(ROWS(CoA[#Headers]:_xlfn.SINGLE(CoA[ID])) - 1,"000")
+   - NCCode   = _xlfn.IFNA(_xlfn.CONCAT(_xlfn.XLOOKUP(CoA[[#This Row],[P&L Group]],AcctGroup[Acct Group],AcctGroup[ID]),"-",CoA[[#This Row],[ID]]),"XX-XXX")
+   - Cost Item
+   - P&L Group
+### AcctGroup  [sheet: CoA]  ref C4:D32  rows~28
+   - ID   = TEXT(ROWS(AcctGroup[#Headers]:_xlfn.SINGLE(AcctGroup[ID])) - 1,"00")
+   - Acct Group
+### CostTypes  [sheet: CoA]  ref N4:N9  rows~5
+   - Cost Type
+### TxStatus  [sheet: CoA]  ref S4:S7  rows~3
+   - Status
+### TxCategory  [sheet: CoA]  ref W4:W8  rows~4
+   - Category
+### Fx  [sheet: FX]  ref D4:D7  rows~3
+   - Currency
+### FXRates  [sheet: FX]  ref L4:O5  rows~1
+   - ID   = "FX"& TEXT(ROWS(FXRates[#Headers]:_xlfn.SINGLE(FXRates[ID])) - 1,"000")
+   - Date
+   - Currency
+   - XChangetoGBP
+### AppliedFx  [sheet: FX]  ref R4:S7  rows~3
+   - Curr   = Fx[[#This Row],[Currency]]
+   - RatetoGBP   = IFERROR(AVERAGEIF(FXRates[Currency],AppliedFx[[#This Row],[Curr]],FXRates[XChangetoGBP]),1)
+### Products  [sheet: Product]  ref B5:K3386  rows~3381
+   - PRD_ID   = "P"& TEXT(ROWS(Products[#Headers]:_xlfn.SINGLE(Products[PRD_ID])) - 1,"000")
+   - Name
+   - Description
+   - Margin
+   - BaseCost   = IF(SUMIFS(ProductAssy[Cost],ProductAssy[Product],Products[[#This Row],[Name]])=0,ProductsRaw[[#This Row],[Q1Cost]],SUMIFS(ProductAssy[Cost],ProductAssy[Product],Products[[#This Row],[Name]]))
+   - SSP   = Products[[#This Row],[BaseCost]]/(1-Products[[#This Row],[Margin]]) * (1+SP_Adjust)
+   - PayTerms   = IFERROR(MIN(_xlfn._xlws.FILTER(ProductAssy[[#This Row],[PayTerms]],Products[[#This Row],[PRD_ID]]=ProductAssy[[#This Row],[ProductID]])),0)
+   - Leadtime   = IFERROR(MAX(_xlfn._xlws.FILTER(ProductAssy[Leadtime],ProductAssy[ProductID]=Products[[#This Row],[PRD_ID]])),0)
+   - Opening Stock
+   - Status
+### ProductAssy  [sheet: Product]  ref BE5:BM14  rows~9
+   - PID   = "PA"& TEXT(ROWS(ProductAssy[#Headers]:_xlfn.SINGLE(ProductAssy[PID])) - 1,"000")
+   - ProductID   = _xlfn._xlws.FILTER(Products[PRD_ID],Products[Name]=ProductAssy[[#This Row],[Product]])
+   - Product
+   - Element
+   - Supplier   = IFERROR(_xlfn._xlws.FILTER(Element_Supplier_Junction[Supplier],(Element_Supplier_Junction[Element]=ProductAssy[[#This Row],[Element]])*(Element_Supplier_Junction[CostQ1]=MAX(IFERROR(_xlfn._xlws.FILTER(Element_Supplier_Junction[CostQ1],Element_Supplier_Junction[Element]=ProductAssy[[#This Row],[Element]]),0)))),"")
+   - Cost   = MAX(_xlfn._xlws.FILTER(Element_Supplier_Junction[Q1GBP],Element_Supplier_Junction[Element]=ProductAssy[[#This Row],[Element]]))
+   - PayTerms   = IFERROR(_xlfn._xlws.FILTER(Supplier_Contract_Junction[P1Amnt],(Supplier_Contract_Junction[Supplier]=ProductAssy[[#This Row],[Supplier]]) * (Supplier_Contract_Junction[Term]="Payment Terms")),30)
+   - Leadtime   = IFERROR(_xlfn._xlws.FILTER(Element_Supplier_Junction[LeadTime],(Element_Supplier_Junction[Element]=ProductAssy[[#This Row],[Element]]) * (Element_Supplier_Junction[Supplier]=ProductAssy[[#This Row],[Supplier]]) * (Element_Supplier_Junction[CostQ1]=ProductAssy[[#This Row],[Cost]])),"")
+   - Status 
+### Elements  [sheet: Product]  ref AE5:AI33  rows~28
+   - ELEMENT_ID   = "E"& TEXT(ROWS(Elements[#Headers]:_xlfn.SINGLE(Elements[ELEMENT_ID])) - 1,"000")
+   - Type
+   - Name
+   - Description
+   - Status
+### ProductsRaw  [sheet: Product]  ref O5:X20  rows~15
+   - PRD_ID   = "P"& TEXT(ROWS(ProductsRaw[#Headers]:_xlfn.SINGLE(ProductsRaw[PRD_ID])) - 1,"000")
+   - Name
+   - Description
+   - SSP   = IF(SUMIFS(ProductAssy[Cost],ProductAssy[Product],ProductsRaw[[#This Row],[Name]])=0,ProductsRaw[[#This Row],[Q1Cost]],SUMIFS(ProductAssy[Cost],ProductAssy[Product],ProductsRaw[[#This Row],[Name]]))
+   - Q1
+   - Q1Cost
+   - Q2
+   - Q2Cost
+   - Q3
+   - Q3Cost
+### ElementTypes  [sheet: Product]  ref AA5:AA12  rows~7
+   - Type
+### Element_Supplier_Junction  [sheet: Product]  ref AM5:AZ42  rows~37
+   - ID   = "ES"& TEXT(ROWS(Elements[#Headers]:_xlfn.SINGLE(Element_Supplier_Junction[ID])) - 1,"000")
+   - Element
+   - Supplier
+   - LeadTime
+   - Currency
+   - Q1
+   - CostQ1
+   - Q2
+   - CostQ2
+   - Q3
+   - CostQ3
+   - Status
+   - Q1GBP   = _xlfn.XLOOKUP(Element_Supplier_Junction[[#This Row],[Currency]],AppliedFx[Curr],AppliedFx[RatetoGBP])*Element_Supplier_Junction[[#This Row],[CostQ1]]
+   - Status2
+### Customers37  [sheet: Entities]  ref I5:O919  rows~914
+   - ID   = "C"& TEXT(ROWS(Customers37[#Headers]:_xlfn.SINGLE(Customers37[ID])) - 1,"000")
+   - Name
+   - Relationship
+   - Type
+   - Payment Terms
+   - Currency
+   - Status
+### CustTypes38  [sheet: Entities]  ref A5:B9  rows~4
+   - ID
+   - Customer Type
+### Relationships  [sheet: Entities]  ref U5:W7  rows~2
+   - ID
+   - Name
+   - Description
+### Suppliers  [sheet: Supplier]  ref G6:I27  rows~21
+   - ID   = "V"& TEXT(ROWS(Suppliers[#Headers]:_xlfn.SINGLE(Suppliers[ID])) - 1,"000")
+   - Name
+   - Type
+### SupplierTypes  [sheet: Supplier]  ref A6:B9  rows~3
+   - Type
+   - Description
+### Supplier_Contract_Junction  [sheet: Supplier]  ref N6:W46  rows~40
+   - ID   = "SC"& TEXT(ROWS(CustContracts[#Headers]:_xlfn.SINGLE(CustContracts[ID])) - 1,"0000")
+   - Supplier ID   = IFERROR(_xlfn.XLOOKUP(Supplier_Contract_Junction[[#This Row],[Supplier]],Suppliers[Name],Suppliers[ID]),"")
+   - Supplier
+   - Term
+   - P1Name   = IFERROR(_xlfn._xlws.FILTER(CommercialTerms[P1Name],CommercialTerms[Name]=Supplier_Contract_Junction[[#This Row],[Term]]),"")
+   - P1Amnt
+   - P2Name   = IFERROR(_xlfn._xlws.FILTER(CommercialTerms[P2Name],CommercialTerms[Name]=Supplier_Contract_Junction[[#This Row],[Term]]),"")
+   - P2Amnt
+   - P3Name   = IFERROR(_xlfn._xlws.FILTER(CommercialTerms[P3Name],CommercialTerms[Name]=Supplier_Contract_Junction[[#This Row],[Term]]),"")
+   - P3Amnt
+### Customers  [sheet: Customer]  ref K5:P907  rows~902
+   - ID   = "C"& TEXT(ROWS(Customers[#Headers]:_xlfn.SINGLE(Customers[ID])) - 1,"000")
+   - Name
+   - Type
+   - Payment Terms
+   - Currency
+   - Status
+### CustTypes  [sheet: Customer]  ref A5:B9  rows~4
+   - ID
+   - Customer Type
+### CustStatus  [sheet: Customer]  ref F5:F11  rows~6
+   - Status
+### ContractTermTypes  [sheet: Customer]  ref U5:U11  rows~6
+   - CT Type
+### CustContracts  [sheet: Customer]  ref AE5:AN1796  rows~1791
+   - ID   = "ES"& TEXT(ROWS(CustContracts[#Headers]:_xlfn.SINGLE(CustContracts[ID])) - 1,"0000")
+   - Customer ID   = _xlfn.XLOOKUP(CustContracts[[#This Row],[Customer]],Customers[Name],Customers[ID])
+   - Customer
+   - Term
+   - P1Name   = IFERROR(_xlfn._xlws.FILTER(CommercialTerms[P1Name],CommercialTerms[Name]=CustContracts[[#This Row],[Term]]),"")
+   - P1Amnt
+   - P2Name   = IFERROR(_xlfn._xlws.FILTER(CommercialTerms[P2Name],CommercialTerms[Name]=CustContracts[[#This Row],[Term]]),"")
+   - P2Amnt
+   - P3Name   = IFERROR(_xlfn._xlws.FILTER(CommercialTerms[P3Name],CommercialTerms[Name]=CustContracts[[#This Row],[Term]]),"")
+   - P3Amnt
+### ContractTermTypes41  [sheet: Commercial Terms]  ref D5:D12  rows~7
+   - CT Type
+### CommercialTerms  [sheet: Commercial Terms]  ref H5:O14  rows~9
+   - ID   = "CT"& TEXT(ROWS(CommercialTerms[[#Headers],[ID]]:_xlfn.SINGLE(CommercialTerms[ID])) - 1,"000")
+   - Type
+   - AppliesTo
+   - Name
+   - Description
+   - P1Name
+   - P2Name
+   - P3Name
+### AppliesTo  [sheet: Commercial Terms]  ref U5:U8  rows~3
+   - Applies To
+### Orders  [sheet: Orders]  ref G6:AW11  rows~5
+   - ID   = "O"& TEXT(ROWS(Orders[#Headers]:_xlfn.SINGLE(Orders[ID])) - 1,"000")
+   - Order Date   = OrdersRaw[[#This Row],[Order Date]]
+   - Type   = OrdersRaw[[#This Row],[Type]]
+   - Status   = OrdersRaw[[#This Row],[Status]]
+   - RepCat   = _xlfn.XLOOKUP(Orders[[#This Row],[Status]],RevStatus[Status],RevStatus[RepType])
+   - OrderMnth   = (YEAR(Orders[[#This Row],[Order Date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12 + MONTH(Orders[[#This Row],[Order Date]])-1
+   - OrderFreq
+   - Start Date
+   - Description
+   - Customer   = OrdersRaw[[#This Row],[Customer]]
+   - Cust Type   = IFERROR(_xlfn.XLOOKUP(Orders[[#This Row],[Customer]],Customers[Name],Customers[Type]),"Unclassified")
+   - Product Ordered   = OrdersRaw[[#This Row],[Product Ordered]]
+   - Quantity   = OrdersRaw[[#This Row],[Qty]] * INDIRECT("_" & Orders[[#This Row],[Type]])
+   - Discount   = OrdersRaw[[#This Row],[Discount]]
+   - Manual Price   = OrdersRaw[[#This Row],[Manual Sell]]
+   - SP Full   = Orders[[#This Row],[Rate]]/(1-_GrossMargin)
+   - SP Disc   = IF(Orders[[#This Row],[Manual Price]]<>0,Orders[[#This Row],[Manual Price]]*(1+SP_Adjust),Orders[[#This Row],[SP Full]] * (1+SP_Adjust) * (1-Orders[[#This Row],[Discount]]))
+   - Order Value   = Orders[[#This Row],[Quantity]]*Orders[[#This Row],[SP Disc]]*INDIRECT("_"&Orders[[#This Row],[Type]])
+   - Manual Delivery
+   - Delivery Manual   = OrdersRaw[[#This Row],[Delivery]]
+   - Delivery date   = IF(Orders[[#This Row],[Manual Delivery]]=FALSE,Orders[[#This Row],[Order Date]]+MAX(_xlfn._xlws.FILTER(Products[Leadtime],Products[Name]=Orders[[#This Row],[Product Ordered]])),Orders[[#This Row],[Delivery Manual]])
+   - Delivery Mnth   = MONTH(Orders[[#This Row],[Delivery date]]) + ((YEAR(Orders[[#This Row],[Delivery date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12)
+   - Shipment Offset
+   - Shipment Date   = IF(Orders[[#This Row],[Type]]="Sale",Orders[[#This Row],[Delivery date]]+Orders[[#This Row],[Shipment Offset]],OrdersRaw[[#This Row],[Returns Date]])
+   - Shipment Mnth   = MONTH(Orders[[#This Row],[Shipment Date]]) + ((YEAR(Orders[[#This Row],[Shipment Date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12)
+   - Customer Settlement Date   = IFERROR(Orders[[#This Row],[Shipment Date]]+_xlfn._xlws.FILTER(Customers[Payment Terms],Customers[Name] = Orders[[#This Row],[Customer]]),_xlfn.SINGLE(Orders[Shipment Date])+DebtorDays)
+   - Customer Settlement Mnth   = (YEAR(Orders[[#This Row],[Shipment Date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12 + MONTH(Orders[[#This Row],[Customer Settlement Date]])
+   - Rate   = _xlfn.XLOOKUP(Orders[[#This Row],[Product Ordered]],Products[Name],Products[BaseCost])
+   - Order Cost   = Orders[[#This Row],[Quantity]]*Orders[[#This Row],[Rate]]
+   - Licence Fee
+   - Licence Unit
+   - Licence Amount
+   - Fees Unit   = OrdersRaw[[#This Row],[Fees Unit]]
+   - Fees Other   = OrdersRaw[[#This Row],[Fees Other]]
+   - Purchase Inv date   = Orders[[#This Row],[Delivery date]]
+   - Purchase Invoice Mnth   = (YEAR(Orders[[#This Row],[Purchase Inv date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12 + MONTH(Orders[[#This Row],[Purchase Inv date]])
+   - Purchase Settlement Date   = Orders[[#This Row],[Purchase Inv date]]+_xlfn._xlws.FILTER(#REF!,Suppliers[Name]=#REF!)+ _xlfn.SINGLE(_CreditorDelay)
+   - Purchase Settlement Mnth   = (YEAR(Orders[[#This Row],[Purchase Settlement Date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12 + MONTH(Orders[[#This Row],[Purchase Settlement Date]])
+   - Returns Date
+   - Returns Qty
+   - Currency
+   - FXRate2GBP
+   - Entry Status
+### OrderTypes  [sheet: Orders]  ref B6:C9  rows~3
+   - ID   = "OT"& TEXT(ROWS(OrderTypes[#Headers]:_xlfn.SINGLE(OrderTypes[ID])) - 1,"000")
+   - OrderType
+### TxTypes  [sheet: Orders]  ref BV6:BV8  rows~2
+   - Tx Type
+### RevStatus  [sheet: Orders]  ref BP6:BQ13  rows~7
+   - Status
+   - RepType
+### OrdersRaw  [sheet: Orders]  ref AZ6:BM10  rows~4
+   - ID   = "O"& TEXT(ROWS(OrdersRaw[#Headers]:_xlfn.SINGLE(OrdersRaw[ID])) - 1,"000")
+   - Order Date
+   - Customer
+   - Product Ordered
+   - Qty
+   - Delivery
+   - Manual Sell
+   - Discount
+   - Supplier
+   - Type   = "Sale"
+   - Status
+   - Returns Date
+   - Fees Unit
+   - Fees Other
+### OOC  [sheet: OOC]  ref C6:Y210  rows~204
+   - ID   = "O"& TEXT(ROWS(OOC[#Headers]:_xlfn.SINGLE(OOC[ID])) - 1,"000")
+   - Date   = OOCRaw[[#This Row],[Date]]
+   - Category   = OOCRaw[[#This Row],[Category]]
+   - Vendor   = OOCRaw[[#This Row],[Vendor]]
+   - Description   = OOCRaw[[#This Row],[Description]]
+   - NC   = OOCRaw[[#This Row],[NC]]
+   - PNL Group   = _xlfn.XLOOKUP(OOC[[#This Row],[NC]],CoA[Cost Item],CoA[P&L Group])
+   - Cost Type   = OOCRaw[[#This Row],[Cost Type]]
+   - Start Date   = OOCRaw[[#This Row],[Start Date]]
+   - StartMnth   = (YEAR(OOC[[#This Row],[Start Date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12 + MONTH(OOC[[#This Row],[Start Date]])-1
+   - End Date   = OOCRaw[[#This Row],[End Date]]
+   - EndMnth   = (YEAR(OOC[[#This Row],[Start Date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12 + MONTH(OOC[[#This Row],[Start Date]])-1
+   - Terms
+   - Pmnt Date   = OOC[[#This Row],[Start Date]]+OOC[[#This Row],[Terms]]
+   - Repeat
+   - NetCost   = OOCRaw[[#This Row],[NetCost]]
+   - Qty   = OOCRaw[[#This Row],[Qty]]
+   - Total   = OOC[[#This Row],[NetCost]]*OOC[[#This Row],[Qty]]
+   - Vat Amount   = OOCRaw[[#This Row],[Vat Amount]]
+   - Vat Rate   = OOCRaw[[#This Row],[Vat Rate]]
+   - VAT   = IF(OOC[[#This Row],[Vat Amount]]<>0,OOC[[#This Row],[Vat Amount]],OOC[[#This Row],[Total]]*OOC[[#This Row],[Vat Rate]])
+   - Currency
+   - Entry Status
+### OOCRaw  [sheet: OOC]  ref AA6:AM210  rows~204
+   - Date
+   - Category
+   - Vendor
+   - Description
+   - NC
+   - Cost Type
+   - Start Date
+   - End Date
+   - NetCost
+   - Qty
+   - Vat Amount
+   - Vat Rate
+   - Currency
+### OOCRaw24  [sheet: OOC]  ref BC6:BL206  rows~200
+   - Date
+   - Category
+   - Vendor
+   - Description
+   - NC
+   - Cost Type
+   - Start Date
+   - End Date
+   - NetCost
+   - Qty
+### Payroll  [sheet: PAYROLL]  ref B4:R14  rows~10
+   - Role   = T5
+   - Name   = U5
+   - Start   = V5
+   - End
+   - Start Month   = ((YEAR(Payroll[[#This Row],[Start]])-_StartYear)*12)+MONTH(Payroll[[#This Row],[Start]])
+   - Base Salary   = W5
+   - Adjusted Base Salary   = Payroll[[#This Row],[Base Salary]]*(1+Pay_Adjust)
+   - Per Month   = Payroll[[#This Row],[Adjusted Base Salary]]/12
+   - WeeklySalary   = Payroll[[#This Row],[Adjusted Base Salary]]/52
+   - Bonus
+   - NI   = IF(Payroll[[#This Row],[WeeklySalary]]>_NIUpper,((_NIUpper- _NILower) * _NILowerRate)+(Payroll[[#This Row],[WeeklySalary]]-_NIUpper)*_NIUpperRate,(Payroll[[#This Row],[WeeklySalary]] - _NILower)*_NILowerRate)
+   - ERNIC   = IF(Payroll[[#This Row],[WeeklySalary]]>_NIEmployer,(Payroll[[#This Row],[WeeklySalary]]-_NIEmployer)*_NIEmployerRate,0)
+   - Pension
+   - Pension Employer   = Payroll[[#This Row],[Pension]]*Payroll[[#This Row],[Adjusted Base Salary]]
+   - PensionPerMonth   = Payroll[[#This Row],[Pension Employer]]/12
+   - Healthcare
+   - Other Benefit
+### Employees  [sheet: PAYROLL]  ref T4:W14  rows~10
+   - Role
+   - Name
+   - Start
+   - Base
+### NewCapital  [sheet: New Capital]  ref C4:K5  rows~1
+   - ID   = "O"& TEXT(ROWS(NewCapital[#Headers]:_xlfn.SINGLE(NewCapital[ID])) - 1,"000")
+   - Date   = NewCapitalRaw[[#This Row],[Date]]
+   - Investor   = NewCapitalRaw[[#This Row],[Investor]]
+   - Type   = NewCapitalRaw[[#This Row],[Cost Type]]
+   - Start Date   = NewCapitalRaw[[#This Row],[Start Date]]
+   - StartMnth   = (YEAR(NewCapital[[#This Row],[Start Date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12 + MONTH(NewCapital[[#This Row],[Start Date]])-1
+   - End Date   = NewCapitalRaw[[#This Row],[End Date]]
+   - EndMnth   = (YEAR(NewCapital[[#This Row],[End Date]])-YEAR(_xlfn.SINGLE(_PlanStart)))*12 + MONTH(NewCapital[[#This Row],[End Date]])-1
+   - Amount   = NewCapitalRaw[[#This Row],[Amount]]
+### NewCapitalRaw  [sheet: New Capital]  ref N4:S5  rows~1
+   - Date
+   - Investor
+   - Cost Type
+   - Start Date
+   - End Date
+   - Amount

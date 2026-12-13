@@ -1,0 +1,40 @@
+# Antic repository: what stays out of git
+# The repository holds code, scripts and docs only. Business data,
+# real names, secrets and generated output never go in.
+
+# Workbooks (they hold Tache's data or demo data)
+*.xlsm
+*.xlsx
+*.xls
+*.xlsb
+~$*
+
+# Panel sample data: mock-data.js has real employee names; demo-data.js is generated
+addin/dev/
+
+# Generated output
+publish/
+backups/
+demo/
+docs/*.pdf
+
+# Documents received from the client
+docs/*.docx
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+local.settings.json
+.claude/settings.local.json
+
+# Tooling
+node_modules/
+.vs/
+.vscode/
+*.log
+Thumbs.db
+desktop.ini

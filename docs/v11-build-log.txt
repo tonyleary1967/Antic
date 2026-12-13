@@ -1,0 +1,102 @@
+﻿Read V10: 914 entities, 1791+40 contract rows, 3381 products, 37 element sources, 4+5 order rows
+  drop entity (duplicate name): C893 'Belle'
+Entities kept: 913
+  drop contract row ES1781: entity 'testcust' not kept
+  drop contract row ES1782: entity 'testcust' not kept
+  drop contract row ES1783: entity 'testcust' not kept
+  drop contract row ES1784: entity 'PGL' not kept
+  drop contract row ES1785: entity 'PGL' not kept
+  entity C003 'A De Gruchy & Co Ltd' has more than one 'Payment Terms' term - keeping the newest (ES1791)
+  drop contract row SC0036: entity 'sdcsadxsa' not kept
+  drop contract row SC0037: entity 'sdcsadxsa' not kept
+  drop contract row SC0038: entity 'ATB' not kept
+  drop contract row SC0039: entity 'ATB' not kept
+  drop contract row SC0040: entity 'ATB' not kept
+  drop contract row SC0041: term 'Chinese Supply' has no defined values
+  linked C892 'Belle' to 'Trading currency - USD' from its entity currency
+  linked C891 'Tony Leary' to 'Trading currency - USD' from its entity currency
+Terms: 9 commercial terms, 16 parameters, 1821 entity-term links
+  CT001 Payment Terms - 30 days
+  CT002 Trading currency - GBP
+  CT003 Late Payment Interest - 12 days, 11%
+  CT004 Free flowers - Rose, 45, Red
+  CT005 Std Returns - 50%, 45 days
+  CT006 Unit Fee - £0.10, Card
+  CT007 Free flowers - Rose, 21, Red
+  CT008 Payment Terms - 90 days
+  CT009 Trading currency - USD
+  V10 terms with no values anywhere (not carried over): Invoice Fee, Upfront Payment, Chinese Supply
+  drop element (incomplete): E026
+  drop element source ES026 (Card-3D / Enveco): no cost
+  drop element source ES032 (TTEl / Enveco): no currency
+  drop element source ES033 (NewEl / AllTrust): no currency
+  drop element source ES034 (Shiney / The Imaging Centre SE Ltd.): no currency
+  drop element source ES035 (SKU-001 / Graphite Creative Ltd): no currency
+  drop element source ES037 (\sddss / Graphite Creative Ltd): no currency, no cost
+  product P3381 'Finished Dog Card': margin 50 read as 0.5
+Products kept: 3 (P001 Kraft-5x7 No Gold; P015 AngieCard; P3381 Finished Dog Card); dropped as incomplete: 3378
+  drop order Orders O001: test row written over formulas
+  drop order Orders O002: test row written over formulas
+  drop order Orders O003: test row written over formulas
+  drop order Orders O004: test row written over formulas
+  order O001 <- Orders O005 (A De Gruchy & Co Ltd, Kraft-5x7 No Gold, 1000, Sale)
+  drop order OrdersRaw O001 : product 'Kraft-135 x 140 No Gold' not kept
+  order O002 <- OrdersRaw O002 (A la Card, Kraft-5x7 No Gold, 1000, Sale)
+  order O003 <- OrdersRaw O003 (A la Card, Kraft-5x7 No Gold, 1000, Return)
+  drop order OrdersRaw O004 : customer '' not kept, product '' not kept, no quantity
+Old sheets removed: Entities, Customer, Supplier, Commercial Terms, Product, Orders
+  delete name 'Model Parameters Dashboard'!_AcctGroup (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_CostTypes (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_CTerms (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_Currencies (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_Customers (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_CustType (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_Elements (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_ElementTypes (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_MatchedElements (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_NC (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_PlanStart (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_Products (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_Relationships (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_RepDate (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_RepMonth (points to another workbook)
+  delete name _REV (broken: =#REF!#REF!)
+  delete name 'Model Parameters Dashboard'!_RevStatus (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_Status (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_Suppliers (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_SuppTypes (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_TxCategory (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_TxStatus (points to another workbook)
+  delete name 'Model Parameters Dashboard'!_TxType (points to another workbook)
+  delete name 'Model Parameters Dashboard'!DebtorDays (points to another workbook)
+  delete name 'Model Parameters Dashboard'!Jan (points to another workbook)
+  delete name PLAN_START (broken: =#REF!#REF!)
+  delete name DebtorDays
+  name _CreditorDelay is now workbook-wide (='Model Parameters Dashboard'!$D$33)
+  name _DebtorDelay is now workbook-wide (='Model Parameters Dashboard'!$D$32)
+  delete name _GrossMargin (no longer used)
+  name _NIEmployer is now workbook-wide (='Model Parameters Dashboard'!$D$29)
+  name _NIEmployerRate is now workbook-wide (='Model Parameters Dashboard'!$E$29)
+  name _NILower is now workbook-wide (='Model Parameters Dashboard'!$D$27)
+  name _NILowerRate is now workbook-wide (='Model Parameters Dashboard'!$E$27)
+  name _NIUpper is now workbook-wide (='Model Parameters Dashboard'!$D$28)
+  name _NIUpperRate is now workbook-wide (='Model Parameters Dashboard'!$E$28)
+  name _StartYear is now workbook-wide (='Model Parameters Dashboard'!$D$5)
+  name CP_Adjust is now workbook-wide (='Model Parameters Dashboard'!$D$18)
+  name Factor_OnDelivery is now workbook-wide (='Model Parameters Dashboard'!$D$36)
+  name Factor_OnSettlement is now workbook-wide (='Model Parameters Dashboard'!$D$37)
+  name Mktg_Adjust is now workbook-wide (='Model Parameters Dashboard'!$D$23)
+  name OOC_Adjust is now workbook-wide (='Model Parameters Dashboard'!$D$22)
+  name Pay_Adjust is now workbook-wide (='Model Parameters Dashboard'!$D$26)
+  name SP_Adjust is now workbook-wide (='Model Parameters Dashboard'!$D$17)
+  _PlanStart, _RepDate, _RepMonth now point to the Model Parameters Dashboard
+Check Entities: 913 rows, 0 error cells
+Check EntityTypes: 7 rows, 0 error cells
+Check CommercialTerms: 9 rows, 0 error cells
+Check TermParameters: 16 rows, 0 error cells
+Check EntityContracts: 1821 rows, 0 error cells
+Check Products: 3 rows, 0 error cells
+Check ProductElements: 5 rows, 0 error cells
+Check Elements: 27 rows, 0 error cells
+Check ElementSources: 31 rows, 0 error cells
+Check Orders: 3 rows, 0 error cells
