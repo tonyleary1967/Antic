@@ -19,7 +19,21 @@
 
 **One change from section 3c:** numbers are stored as `numeric` without a fixed number of decimals, so values match Excel exactly; a fixed 4 decimals would round unit costs.
 
-**Next:** step 3, `shared/derive.js` and `tests/derivetest.js`.
+**Step 3 built 2026-12-13:**
+- **The code:** `shared/derive.js` works out all 72 calculated columns, the AppliedFx rates, and the Q1/CostQ1 that come from price breaks. It follows Excel's habits: lookups match text without regard to capitals and take the first match; an empty lookup result counts as both blank and 0; errors are NaN and carry through.
+- **The test:** `tests/derivetest.js` compares every calculated cell with Excel's own value. **All 76,286 cells match.**
+- **Where Excel's values come from:**
+  - `tools/make-parity-workbook.ps1` copies the demo into a folder outside OneDrive, adds the template's missing columns and DefaultTerms, writes every current template formula, and lets Excel recalculate.
+  - `-Extras` adds a variant (pack of 6), a USD product, import duty (a supplier's own term and a supplier-type default), a product with no source (#N/A), and orders with % fees, £/unit licences, a list price, overrides and returns.
+  - `tools/export-mock.ps1` then exports it to `addin/dev/parity-data.js`, which isn't in git.
+- **The older exports aren't used:** `demo-data.js` and `mock-data.js` predate the currency and duty formulas.
+- **Rebuilding the export:**
+  1. Dump `T.TEMPLATE` to JSON, with its tables (columns n/f/input) and names.
+  2. Run `make-parity-workbook.ps1 -Source 'demo\Tacheter Demo.xlsm' -Out <scratch>\parity-demo.xlsm -TemplateJson <file> -Extras`.
+  3. Run `export-mock.ps1 -Source <scratch>\parity-demo.xlsm -Out 'addin\dev\parity-data.js' -Global TACHETER_PARITY`.
+- **A bug found along the way:** old Q2/Q3 columns holding 0 and £0 were becoming a "0 units at £0" first price break. `T.oldBreaks` (stock.js) now counts Q2/Q3 only when they have a quantity. That's an add-in fix too, for sources that have no SourcePrices yet.
+
+**Next:** step 4, the API.
 
 ## 1. What has to move
 

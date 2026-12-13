@@ -15,7 +15,10 @@ function Invoke-Xl {
         $xl.AskToUpdateLinks = $false
         $xl.EnableEvents = $false
         $xl.AutomationSecurity = 3          # msoAutomationSecurityForceDisable - no macros run
-        $wb = $xl.Workbooks.Open($Path, 0, $false)   # UpdateLinks:=0, ReadOnly:=False
+        # Read-only unless the script saves: a workbook in OneDrive opened for editing can be saved by Excel's
+        # AutoSave (for example after the recalculation on opening), even though it's closed without saving.
+        $wb = $xl.Workbooks.Open($Path, 0, (-not $Save))   # UpdateLinks:=0, ReadOnly:=not saving
+        try { $wb.AutoSaveOn = $false } catch { }
         # A workbook saved in Automatic mode recalculates as it opens and Excel rejects calls meanwhile
         # (RPC_E_CALL_REJECTED), so retry for up to two minutes
         for ($try = 1; ; $try++) {
