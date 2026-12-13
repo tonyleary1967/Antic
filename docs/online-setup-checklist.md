@@ -61,9 +61,9 @@ What has to be in place before building the online version (see the plan doc "An
 
 - [x] A1 Git installed (2.56.1, 12/12/2026)
 - [x] A2 Local repository and first commit (branch `main`; commits use a placeholder name until A3, then they're re-signed before the first push). The worked-example tests moved from the session scratchpad into `tests/` (`node tests/run-all.js`, 15 sets).
-- [ ] A3 Commit name and email chosen
-- [ ] A4 GitHub private repository created
-- [ ] A5 First push
+- [x] A3 Commit name and email: `tonyleary1967 <tonyleary1967@users.noreply.github.com>` (13/12/2026)
+- [x] A4 GitHub private repository: https://github.com/tonyleary1967/Antic
+- [x] A5 First push (13/12/2026)
 - [ ] A6 GitHub two-factor on
 - [ ] B1 Azure subscription and budget alert
 - [ ] B2 Entra app registration
