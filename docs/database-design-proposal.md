@@ -2,7 +2,24 @@
 
 ## Status
 
-Proposal only. Nothing has been built. The choices in section 9 are waiting for the user. This is the first step of stage 1 (the local build) in `docs/online-setup-checklist.md`.
+**Decided 2026-12-13:** the user chose all the recommended answers in section 9.
+
+**Steps 1 and 2 built 2026-12-13** (section 8):
+- **Schema:** `shared/schema.js`, generated once from the template and the panel's table lists, then adjusted by hand: FXRates gets a stored ID; term parameter and case values use type `value` (jsonb, so a number stays a number); ElementSources' Q1/CostQ1 come from the first SourcePrices break.
+- **First migration:** `server/db/generate.js` writes `001_initial.sql`, and `server/db/migrate.js` applied it to `antic_dev`. It has 36 business tables, plus parameters, memberships, the Ledger builds and rows, tenants, people and the audit log, with 42 deferred links.
+- **The demo loaded** by `server/db/load-workbook.js`: 3,352 rows and 22 parameters, with 51 price breaks made from Q1–Q3. No problems were reported.
+- **Tests:** `tests/dbtest.js` (19 checks) proves:
+  - the separation between businesses;
+  - row_version, who-changed-it and the change history;
+  - links checked at commit;
+  - the Sale/Return and scenario checks;
+  - blank values kept as blank;
+  - number-typed parameters;
+  - no direct access to people.
+
+**One change from section 3c:** numbers are stored as `numeric` without a fixed number of decimals, so values match Excel exactly; a fixed 4 decimals would round unit costs.
+
+**Next:** step 3, `shared/derive.js` and `tests/derivetest.js`.
 
 ## 1. What has to move
 
