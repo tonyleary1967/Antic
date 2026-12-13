@@ -38,7 +38,9 @@ The database and (later) the API and model jobs for Antic online. The design is 
 
 **Errors:** 400 means a value is wrong, 404 means not found or not online yet, 409 means a clash or a link, and 500 is anything else. Each comes as `{ error, code }`.
 
-Start it with `node server/api/server.js`. The screens are at `http://localhost:8322/`, once the online store is built (step 5).
+**Starting it:** run `node server/api/server.js` (or the preview entry `antic-api` in `.claude/launch.json`). The screens are then at `http://localhost:8322/`, which opens `taskpane.html?online`.
+- They use `addin/src/js/api-store.js`.
+- Add `&tenant=<business>&user=<name>` to the address to choose the business and the person.
 
 ## Everyday commands (from the repository folder)
 

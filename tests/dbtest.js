@@ -93,7 +93,7 @@ const count = async (db, t) => Number((await db.query(`SELECT count(*) FROM app.
       ok(e && /permission denied/.test(e), 'people must not be readable by the app login directly');
     });
     await as('demo', 'test', async db => {
-      const b = (await db.query(`INSERT INTO app.ledger_builds (tenant_id, built_by, is_current) VALUES ('demo', 'test', true) RETURNING build_id`)).rows[0].build_id;
+      const b = (await db.query(`INSERT INTO app.ledger_builds (tenant_id, built_by, is_current) VALUES ('demo', 'test', false) RETURNING build_id`)).rows[0].build_id;
       await db.query(`INSERT INTO app.ledger_rows (tenant_id, build_id, scenario, period, amount) VALUES ('demo', $1, 'Budget', '2026-01-01', 100)`, [b]);
       ok(await count(db, 'ledger_rows') >= 1, 'a Ledger row should be written for the demo');
     });

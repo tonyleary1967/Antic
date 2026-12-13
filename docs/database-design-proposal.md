@@ -43,7 +43,27 @@
 
 **One change from §3a:** the screens keep choosing new IDs, because they link new rows to them straight away. The API adds rows to one table at a time per business and refuses an ID that already exists, with a "reload and try again" message, so nothing is overwritten. A record sent without an ID gets the next one.
 
-**Next:** step 5, `ApiStore` and the screens on the local API.
+**Step 5 built 2026-12-13:** the screens run on the local API. This completes the local build's first pass (§8).
+- **The online store:** `addin/src/js/api-store.js` (`T.ApiStore`) is a `T.store` that calls the API.
+  - It keeps each row's version from the last load and sends it with each save.
+  - Excel-only calls do nothing, and reading the Excel selection explains it only works in Excel.
+  - `T.createStore` picks it for `taskpane.html?online`. The API serves that page at `http://localhost:8322/`.
+- **Sign-in (stand-in):** `?tenant=` (default `demo`) and `?user=` (default `dev@localhost`). `T.signInOnline` (access.js) signs that person in as System admin with no PIN. The Users tab explains that people will sign in with Microsoft. Roles work: the presets are created on first use, as in Excel.
+- **Reports → Build model:** runs `store.serverBuild` (the server job), then reads the Ledger back. The links to Excel sheets are hidden online.
+- **Checked in the browser:**
+  - Every screen opens online.
+  - An order edit saves.
+  - A colleague's save in between is caught: "O2707 was changed by colleague@example at … Reload to see their change".
+  - Build model gives 104,508 rows in 7.6 s, "Up to date".
+  - Budget 26-27 revenue is £2,121,699, and Forecast is £2.19m in Analysis. Both match the demo's figures, and the balance-sheet check passes.
+  - The `?demo` sample preview is unchanged.
+- **Not online yet:**
+  - adding and inviting people (that comes with Microsoft sign-in);
+  - "Send to sheet" and the Excel report sheets (they belong to Excel);
+  - reading the selection on Import.
+
+  The Analysis screen loads the whole Ledger (about 100k rows) into the browser. That's fine locally, and moving reports to the server is a later step.
+- **Demo data note:** some Euro orders can't be saved until a list price is entered. That's the add-in's existing rule for cross-currency orders; the demo predates it.
 
 ## 1. What has to move
 
