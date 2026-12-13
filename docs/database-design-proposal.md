@@ -33,7 +33,17 @@
   3. Run `export-mock.ps1 -Source <scratch>\parity-demo.xlsm -Out 'addin\dev\parity-data.js' -Global TACHETER_PARITY`.
 - **A bug found along the way:** old Q2/Q3 columns holding 0 and £0 were becoming a "0 units at £0" first price break. `T.oldBreaks` (stock.js) now counts Q2/Q3 only when they have a quantity. That's an add-in fix too, for sources that have no SourcePrices yet.
 
-**Next:** step 4, the API.
+**Step 4 built 2026-12-13:** the API. It's plain Node with no framework, in `server/api/` (see `server/README.md`).
+- **Loading:** `loadTables` returns the stored columns plus the calculated ones (from `derive.js`) and each row's version.
+- **Saving:** add, update and delete work as the panel's `T.store` does. An update carrying an older version is refused, saying who changed the row and when.
+- **Parameters:** read and write.
+- **Build model:** a server job. The add-in's own `readModelInputs` and `buildLedger` run unchanged through `DbStore`. The rows are written with `json_populate_recordset`, and the current build and the one before are kept. The demo builds 104,508 rows in 8.5 s.
+- **Sign-in:** a stand-in for this PC only, using headers.
+- **Tests:** `tests/apitest.js` makes 29 checks on a throwaway business called `apitest`.
+
+**One change from §3a:** the screens keep choosing new IDs, because they link new rows to them straight away. The API adds rows to one table at a time per business and refuses an ID that already exists, with a "reload and try again" message, so nothing is overwritten. A record sent without an ID gets the next one.
+
+**Next:** step 5, `ApiStore` and the screens on the local API.
 
 ## 1. What has to move
 

@@ -350,6 +350,13 @@ Antic (renamed from Tacheter on 2026-12-04) is the business forecasting and scen
     - `tests/derivetest.js` proves it cell by cell against Excel: 76,286 cells match. It uses `addin/dev/parity-data.js` (not in git; rebuilt by `tools/make-parity-workbook.ps1 -Extras` then `export-mock.ps1`; steps in the database proposal's Status). It skips when the file is absent.
     - `export-mock.ps1` now takes full paths and also exports DefaultTerms and the Stock tables when a workbook has them.
     - **Fix:** `T.oldBreaks` (stock.js) ignores Q2/Q3 with no quantity. Old 0/£0 columns had become a £0 first price break. Not yet published.
+  - **Database step 4 built (13/12/2026): the API in `server/api/`.**
+    - Plain Node `http`, listening on 127.0.0.1:8322, and serving `/src/` and `/shared/` too.
+    - Sign-in is a stand-in: the `X-Antic-User` and `X-Antic-Tenant` headers.
+    - Calls: load (with derived columns and row versions), add (an ID is given when blank; an existing ID → 409), update (an old version → 409 naming who changed it), delete, parameters, and Build model as a job.
+    - The build runs the add-in's own files in a Node vm through `DbStore` (`build.js`). If `buildLedger` starts needing another add-in file, add it to `FILES` there.
+    - `tests/apitest.js` makes 29 checks on a throwaway business, `apitest`.
+    - See `server/README.md`.
 - **Excel COM and OneDrive AutoSave (13/12/2026):** a workbook in OneDrive opened for editing through COM can be saved by AutoSave even when the script closes it without saving. That happened to `TACHE TOOL V11 - addin test.xlsm`, `demo\Tacheter Demo.xlsm` and `TACHETER V12.xlsx`: each was recalculated and left in Manual calculation, with no data edited. `XlSession.ps1` now opens read-only unless `-Save`, and turns AutoSave off. Work on copies outside OneDrive (the scratchpad) when a script must change a workbook.
   - **Add-in work during the online build (user's decision, D1):** fixes and features Tache needs now continue; "nice to have" features wait. Put new logic in the shared JavaScript (model.js, ledger.js and so on), not in new Excel formula columns, so it carries over to the online version; every new table or column will also need a database change once the database exists.
   - **Tests:** the worked-example sets now live in `tests/` (paths relative to the repo) and run with `node tests/run-all.js`. Add new sets there, not in the scratchpad.

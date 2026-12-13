@@ -11,6 +11,34 @@ The database and (later) the API and model jobs for Antic online. The design is 
 | `db/generate.js` | Writes `db/migrations/001_initial.sql` from the schema (initial schema only) |
 | `db/migrate.js` | Applies pending migrations as the superuser |
 | `db/load-workbook.js` | Loads one business from a workbook export (the add-in's `export-mock.ps1` format) |
+| `db/values.js` | Converts values between the panel (serial dates, TRUE/FALSE, blank) and the database |
+| `../shared/derive.js` | The workbook's calculated columns in JavaScript, proved against Excel (`tests/derivetest.js`) |
+| `api/server.js` | The API: plain Node `http`, listening on 127.0.0.1 only (port 8322). It also serves the add-in pages (`/src/`) and `/shared/` |
+| `api/db.js` | The connection pool; `withTenant(tenant, user, fn)` runs a transaction for one business and person |
+| `api/tables.js` | Loading tables (with the calculated columns), add, update (version check), delete, parameters and writing a Ledger build |
+| `api/build.js` | Build model as a job: the add-in's own model code runs in Node through `DbStore`, a `T.store` backed by the database |
+
+## The API (development)
+
+**Who is asking:** for now, the `X-Antic-User` and `X-Antic-Tenant` headers say who and which business. This is a stand-in that only works on this PC; Microsoft sign-in replaces it at stage 2.
+
+**Calls,** all JSON:
+
+| Call | Does |
+|---|---|
+| `GET /api/health` | Checks the server is up |
+| `POST /api/load {names}` | `{ Name: { columns, formulaColumns, rows, versions } }`. Covers the stored tables (with calculated columns), AppliedFx, the fixed lists and the current Ledger |
+| `POST /api/tables/<Name>/add {records}` | Returns `{ keys }`. A record without an ID gets the next one; an ID that already exists → 409 `id_taken` |
+| `POST /api/tables/<Name>/update {keyCol, changes: [{key, values, version?}]}` | Returns `{ versions }`. A save from an older version → 409 `conflict`, saying who changed it and when |
+| `POST /api/tables/<Name>/delete {keyCol, keys}` | Returns `{ deleted }`. A record still linked to others → 409 |
+| `POST /api/values/read {refs}` and `POST /api/values/write {values}` | Business parameters. `'Ledger'!F2/F3` read the current build's time and fingerprint |
+| `POST /api/build` then `GET /api/build/<id>` | Runs Build model as a job, then shows its step, rows, seconds, or the error |
+
+**New IDs:** the screens choose IDs as now. The API adds rows to one table at a time per business, so a clash is refused with a clear message rather than overwriting.
+
+**Errors:** 400 means a value is wrong, 404 means not found or not online yet, 409 means a clash or a link, and 500 is anything else. Each comes as `{ error, code }`.
+
+Start it with `node server/api/server.js`. The screens are at `http://localhost:8322/`, once the online store is built (step 5).
 
 ## Everyday commands (from the repository folder)
 
