@@ -6,6 +6,10 @@ This guide covers checklist items **B1** (Azure subscription and budget alert) a
 - **Parts 1 to 3 are yours.** They involve an account, a payment method and sign-ins. Allow about 30 minutes.
 - **Parts 4 and 5 are mostly Claude's**, run as scripts after you sign in once. That way every resource is created the same way each time and is recorded in the repository.
 
+**When each part happens (offline first, decided 13/12/2026):**
+- **Parts 1 to 3 and the app registration (4a, 4d)** happen early, at stage 2 of the checklist. They're free and let the screens on this PC sign in with real Microsoft accounts.
+- **The resources that cost money (4b, 4c)** wait until the trial deploy (stage 3), about halfway through the build. Until then, everything runs on this PC.
+
 Azure's screens change from time to time. If a menu isn't where this guide says, type its name in the search box at the top of the Azure portal.
 
 ---
@@ -61,7 +65,9 @@ Send both in the chat. They identify the directory and the subscription, but the
 2. Claude then runs `az login` in your Terminal panel. Azure's sign-in opens in your browser; you sign in as in Part 1.
 3. The scripts then work for that session. Claude never sees your password.
 
-### 4b. The resources (development first, all in UK South)
+### 4b. The resources (at the trial deploy; development first, all in UK South)
+
+**Not created until stage 3.** The API host in the table (Function App) is provisional: decision D2 picks Functions, App Service or Container Apps at that point, once the time Build model takes is known.
 
 The script will be `tools/azure/setup-dev.ps1`, kept in the repository. It's safe to run again: it only adds what's missing.
 
@@ -89,9 +95,9 @@ A **live** set (`rg-antic-live` and so on) comes later, once development is runn
 
 The database can be **stopped** when it isn't being used for a while (up to 7 days at a time), which saves most of its cost. Prices change, so the budget alert from 3b is the real check.
 
-### 4d. Microsoft sign-in: the app registration (B2)
+### 4d. Microsoft sign-in: the app registration (B2, at stage 2, free)
 
-Created by the same script (`az ad app create`), so the settings are written down. Here's what it is, so you know what you're agreeing to:
+Created early by its own script (`tools/azure/setup-signin.ps1`, using `az ad app create`), so the settings are written down. At first it has only the `localhost` address; the cloud addresses are added at the trial deploy. Here's what it is, so you know what you're agreeing to:
 
 | Setting | Value | Why |
 |---|---|---|
