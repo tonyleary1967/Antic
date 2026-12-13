@@ -349,7 +349,7 @@ Antic (renamed from Tacheter on 2026-12-04) is the business forecasting and scen
     - `shared/derive.js` (UMD; `T.derive` in the browser) works out every calculated column as the current template formulas do.
     - `tests/derivetest.js` proves it cell by cell against Excel: 76,286 cells match. It uses `addin/dev/parity-data.js` (not in git; rebuilt by `tools/make-parity-workbook.ps1 -Extras` then `export-mock.ps1`; steps in the database proposal's Status). It skips when the file is absent.
     - `export-mock.ps1` now takes full paths and also exports DefaultTerms and the Stock tables when a workbook has them.
-    - **Fix:** `T.oldBreaks` (stock.js) ignores Q2/Q3 with no quantity. Old 0/£0 columns had become a £0 first price break. Not yet published.
+    - **Fix:** `T.oldBreaks` (stock.js) ignores Q2/Q3 with no quantity. Old 0/£0 columns had become a £0 first price break. Published live on 2026-12-13 (version 2026-12-13 11:05, with the online code, which is inactive in Excel); not yet tried in Excel.
   - **Database step 4 built (13/12/2026): the API in `server/api/`.**
     - Plain Node `http`, listening on 127.0.0.1:8322, and serving `/src/` and `/shared/` too.
     - Sign-in is a stand-in: the `X-Antic-User` and `X-Antic-Tenant` headers.
