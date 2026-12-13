@@ -75,7 +75,7 @@ The online version is built and tested on this PC first, and goes to Azure only 
 - [x] A4 GitHub private repository: https://github.com/tonyleary1967/Antic
 - [x] A5 First push (13/12/2026)
 - [ ] A6 GitHub two-factor on
-- [ ] C2 PostgreSQL on this PC (stage 1)
+- [x] C2 PostgreSQL 16.16 on this PC (13/12/2026): service `postgresql-x64-16`, port 5432, database `antic_dev`, schema `app`, login `antic_app` (no superuser, can't bypass row-level security). Passwords in `%USERPROFILE%\.antic\postgres-dev.env` (outside the repository and OneDrive). `listen_addresses = 'localhost'` is set and takes effect at the next service or PC restart (the restart prompt was cancelled); the firewall blocks other machines meanwhile.
 - [ ] B1 Azure account, two-step sign-in, budget alert (stage 2)
 - [ ] C3 Azure CLI (stage 2)
 - [ ] B2 Entra app registration, real sign-in on localhost (stage 2)
