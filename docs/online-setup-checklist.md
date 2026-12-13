@@ -43,7 +43,7 @@ What has to be in place before building the online version (see the plan doc "An
 
 | # | Decision | Recommended |
 |---|---|---|
-| D1 | Freeze Excel features (fixes only) from the start of the build | Yes |
+| D1 | Excel add-in work during the build | **Decided 12/12/2026:** fixes, plus features Tache needs now, continue. New logic goes in the shared JavaScript, not new Excel formula columns; "nice to have" features wait for the online version. |
 | D2 | API platform | Azure Functions (Node) + Azure Database for PostgreSQL Flexible Server (small Burstable tier to start) |
 | D3 | The QuickBooks connector | Part of the online API, not a stand-alone broker |
 | D4 | Excel's role after the move | Optional: an "online mode" add-in plus "Send to Excel" for reports, with no two-way sync |
