@@ -24,7 +24,8 @@ What has to be in place before building the online version (see the plan doc "An
 | # | Item | Who | Notes |
 |---|---|---|---|
 | B1 | Azure account and subscription (pay-as-you-go), region **UK South** | You | Set a **budget alert** (e.g. £50 a month) in Cost Management on day one. |
-| B2 | A Microsoft Entra app registration for sign-in | Claude writes the steps, you create it | Uses your Microsoft 365 tenant (or a new one) as the "home" for Antic. Each business signs in with its own Microsoft 365 account. |
+| B1–B2 guide | Step by step: `docs/azure-setup-guide.md` | You and Claude | You do Parts 1–3, Claude does Parts 4–5. |
+| B2 | A Microsoft Entra app registration for sign-in | Claude, by script after your `az login` | Uses your Microsoft 365 tenant (or a new one) as the "home" for Antic. Each business signs in with its own Microsoft 365 account. |
 | B3 | Buy the domain (e.g. antic.co.uk or a similar name) | You | Needed for Intuit's production checks and a stable address. The live add-in keeps its current address until it moves. |
 | B4 | Intuit Developer account and an app (QuickBooks Online Accounting scope), plus a **UK sandbox company** | You | Free. Development keys work with sandbox companies only. |
 | B5 | Store the keys | You | Claude says where each one goes (Azure Key Vault or app settings). Keys are never typed into chat or put in the repository. |
