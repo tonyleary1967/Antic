@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Antic</title>
+  <meta name="description" content="Book a demo of Antic or ask a question.">
+  <link rel="icon" href="assets/antic-64.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <div class="preview-ribbon">Preview of the Antic web site, running on this computer only</div>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="logo" href="index.html"><img src="assets/antic-64.png" alt="">Antic</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+      <nav class="nav" aria-label="Main">
+        <a href="features.html">Features</a>
+        <a href="index.html#how">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="contact.html" aria-current="page">Contact</a>
+        <a class="btn primary small" href="contact.html">Book a demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">Contact</span>
+        <h1>Book a demo or ask a question</h1>
+        <p class="lead">Tell us a little about your business and we’ll get back to you to arrange a time.</p>
+      </div>
+    </section>
+
+    <section class="band" style="padding-top:32px">
+      <div class="wrap grid2" style="align-items:start">
+        <form class="contact card" novalidate>
+          <p class="form-note">This is a preview: the form doesn’t send anything yet.</p>
+          <label>Your name<input name="name" autocomplete="name" required></label>
+          <label>Business<input name="business" autocomplete="organization"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>What would you like?
+            <select name="topic"><option>A demo</option><option>A trial with my own data</option><option>To join the Antic Online early list</option><option>Something else</option></select>
+          </label>
+          <label>Anything we should know?<textarea name="message" rows="5" placeholder="For example: what you sell, roughly how many products and customers, and what you plan in today"></textarea></label>
+          <button class="btn primary" type="submit">Send</button>
+          <p id="form-result" class="form-note" hidden></p>
+        </form>
+        <div>
+          <div class="card" style="margin-bottom:24px">
+            <h3>What happens next</h3>
+            <ol class="muted" style="padding-left:1.2em;margin:0">
+              <li>We reply to arrange a 30-minute call.</li>
+              <li>We show Antic with an example business, or with a sample of your own data.</li>
+              <li>If it suits you, we set up a trial workbook for your team.</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h3>Already using Antic?</h3>
+            <p class="muted" style="margin:0">The user manual is linked from the Antic home screen. To report a problem or suggest an idea, use the 💬 button in the Antic panel: it notes the screen you’re on for us.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div><strong style="color:var(--ink)">Antic</strong><br>Business intelligence and modelling.<br><span class="small">© 2026 Antic. Preview site.</span></div>
+      <nav aria-label="Footer"><a href="features.html">Features</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a><a href="pricing.html#faq">Questions</a></nav>
+    </div>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>

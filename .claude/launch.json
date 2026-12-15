@@ -4,14 +4,38 @@
     {
       "name": "tacheter-addin",
       "runtimeExecutable": "powershell",
-      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/serve.ps1"],
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/serve.ps1"
+      ],
       "port": 8321
     },
     {
       "name": "antic-api",
       "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
-      "runtimeArgs": ["server/api/server.js"],
+      "runtimeArgs": [
+        "server/api/server.js"
+      ],
       "port": 8322
+    },
+    {
+      "name": "antic-website",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/serve.ps1",
+        "-Root",
+        "website",
+        "-Start",
+        "/index.html"
+      ],
+      "port": 8323
     }
   ]
 }

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antic: business intelligence and modelling for growing businesses</title>
+  <meta name="description" content="Antic turns your orders, products, contracts and costs into a live model of your business: profit, cash and balance sheet, with what-if cases you can compare side by side.">
+  <link rel="icon" href="assets/antic-64.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <div class="preview-ribbon">Preview of the Antic web site, running on this computer only</div>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="logo" href="index.html"><img src="assets/antic-64.png" alt="">Antic</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+      <nav class="nav" aria-label="Main">
+        <a href="features.html">Features</a>
+        <a href="index.html#how">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="contact.html">Contact</a>
+        <a class="btn primary small" href="contact.html">Book a demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- hero -->
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <span class="eyebrow">Business intelligence · Modelling · Simulation</span>
+          <h1>See where your business is heading, before you get there.</h1>
+          <p class="lead">Antic turns your orders, products, supplier costs and contract terms into a live model of your business. Profit, cash and balance sheet are worked out for you. Then you can ask “what if?” and compare the answers side by side.</p>
+          <div class="btn-row">
+            <a class="btn primary" href="contact.html">Book a demo</a>
+            <a class="btn ghost" href="#how">See how it works</a>
+          </div>
+          <p class="hero-note">Works inside Excel today, on Windows, Mac and the web. A full online version is on the way.</p>
+        </div>
+        <div class="mock" aria-label="Antic dashboard, illustrative">
+          <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;Cash and profit · FY 2027<span class="tag">Illustrative figures</span></div>
+          <div class="mock-body">
+            <div class="tiles">
+              <div class="tile"><div class="k">Revenue (Forecast)</div><div class="v">£2.19m</div><div class="d">▲ 3.3% vs Budget</div></div>
+              <div class="tile"><div class="k">Net profit</div><div class="v">6.2%</div><div class="d">▲ 1.0 pt vs Budget</div></div>
+              <div class="tile"><div class="k">Lowest bank (Forecast)</div><div class="v">£150k</div><div class="d note">September, after the stock build</div></div>
+            </div>
+            <p class="chart-title">Month-end cash, Budget and Forecast</p>
+            <p class="chart-sub">Hover to read each month</p>
+            <div class="chart" id="cash-chart"></div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- three pillars -->
+    <section class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">What Antic does</span>
+          <h2>From the detail of your trade to the numbers that decide things</h2>
+          <p class="lead">Most planning spreadsheets break when the business gets more complicated. Antic is built for that: real products, real suppliers, real terms, every scenario.</p>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <div class="icon" aria-hidden="true">⚙</div>
+            <h3>Model</h3>
+            <p class="muted">Enter or import orders, products and their parts, supplier prices, stock and overheads. Antic builds a full ledger from them.</p>
+            <ul><li>Profit and loss, cash flow and balance sheet</li><li>Budget, Forecast and Actual, with versions</li><li>Every amount kept in its own currency</li></ul>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true">🧪</div>
+            <h3>Simulate</h3>
+            <p class="muted">Test a price rise, slower payers, a new hire or a change of supplier without touching your data.</p>
+            <ul><li>Named cases, compared with the base plan</li><li>Adjusters for prices, costs, pay and timing</li><li>Change any contract term in a case</li></ul>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true">📊</div>
+            <h3>Understand</h3>
+            <p class="muted">Ask any question of the model: any figure, any breakdown, any period, compared with anything.</p>
+            <ul><li>Analysis by customer, product, supplier or term</li><li>Dashboards you save and share</li><li>Print, PDF and PowerPoint in one click</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section class="band alt" id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2>Four steps from your data to a decision</h2>
+        </div>
+        <div class="steps">
+          <div class="step"><h3>Bring in your data</h3><p class="muted">Import from QuickBooks exports, CSV files or Excel. Customers, suppliers, products and orders are matched for you.</p></div>
+          <div class="step"><h3>Describe how you trade</h3><p class="muted">Payment terms, discounts, rebates, fees, deposits, royalties and import duty, per customer or supplier.</p></div>
+          <div class="step"><h3>Build the model</h3><p class="muted">One click works out every sale, cost, stock movement and payment, month by month, for every scenario.</p></div>
+          <div class="step"><h3>Compare and decide</h3><p class="muted">See the effect of each case on profit and cash, drill into the detail, and share the result.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- what-if example -->
+    <section class="band">
+      <div class="wrap grid2">
+        <div>
+          <span class="eyebrow">What if…?</span>
+          <h2>Compare cases side by side</h2>
+          <p class="lead">A case changes a few things and leaves the rest alone. For example: put prices up 5%, let customers pay a month later, take on a second warehouse. Antic works out each one in full, so you see what it really does to profit and to your lowest bank balance.</p>
+          <p class="muted">Adjusters let you nudge prices, costs, overheads, pay and payment days across the board. Or change a single contract term, such as one customer’s rebate, for that case only.</p>
+        </div>
+        <div class="card compare" aria-label="Lowest bank balance by case, illustrative">
+          <p class="chart-title">Lowest bank balance in the year, by case</p>
+          <p class="chart-sub">Illustrative figures</p>
+          <div class="bars">
+            <div class="bar-row"><span>Base plan</span><div class="bar-track"><div class="bar-fill" style="width: 62.5%"></div></div><span class="val">£150k</span></div>
+            <div class="bar-row"><span>Price +5%</span><div class="bar-track"><div class="bar-fill" style="width: 78%"></div></div><span class="val">£187k</span></div>
+            <div class="bar-row"><span>Slow payers</span><div class="bar-track"><div class="bar-fill" style="width: 29%"></div></div><span class="val">£69k</span></div>
+            <div class="bar-row"><span>Both</span><div class="bar-track"><div class="bar-fill" style="width: 46%"></div></div><span class="val">£110k</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- where it runs -->
+    <section class="band alt">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Where it runs</span>
+          <h2>Start in Excel. Move online when you’re ready.</h2>
+        </div>
+        <div class="grid3">
+          <div class="card"><span class="pill">Available now</span><h3 style="margin-top:12px">Antic for Excel</h3><p class="muted">An add-in panel inside Excel on Windows, Mac and the web. Your data stays in your own workbook, on your OneDrive or SharePoint.</p></div>
+          <div class="card"><span class="pill soon">Coming 2027</span><h3 style="margin-top:12px">Antic Online</h3><p class="muted">The same screens in your browser, backed by a secure database hosted in the UK, with Microsoft sign-in for your team.</p></div>
+          <div class="card"><span class="pill soon">Planned</span><h3 style="margin-top:12px">Connections</h3><p class="muted">Live links to the systems you already use, starting with QuickBooks Online, then e-commerce platforms such as Shopify.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- who it's for -->
+    <section class="band">
+      <div class="wrap grid2">
+        <div>
+          <span class="eyebrow">Who it’s for</span>
+          <h2>Built with a real business, for businesses like it</h2>
+          <p class="lead">Antic began with a product business: hundreds of lines, many suppliers, seasonal stock builds and retail customers on very different terms. If your margins and cash depend on that kind of detail, Antic is for you.</p>
+        </div>
+        <div class="card">
+          <ul style="margin:0">
+            <li>Product businesses: makers, publishers, wholesalers, brands</li>
+            <li>Owners and finance leads who plan in spreadsheets today</li>
+            <li>Advisers and accountants building forecasts for clients</li>
+            <li>Anyone who needs to show a lender or investor the cash</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- call to action -->
+    <section class="band" style="padding-top:0">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <h2>See Antic with your own numbers</h2>
+            <p>We’ll set up a trial workbook with your data and walk you through it.</p>
+          </div>
+          <div class="btn-row" style="margin:0">
+            <a class="btn primary" href="contact.html">Book a demo</a>
+            <a class="btn ghost" href="features.html">All features</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div><strong style="color:var(--ink)">Antic</strong><br>Business intelligence and modelling.<br><span class="small">© 2026 Antic. Preview site.</span></div>
+      <nav aria-label="Footer"><a href="features.html">Features</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a><a href="pricing.html#faq">Questions</a></nav>
+    </div>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>
