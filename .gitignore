@@ -42,3 +42,4 @@ desktop.ini
 # demo video for the web site (large; copied from demo/ by hand)
 website/assets/*.webm
 website/assets/*.mp4
+website/*.zip
