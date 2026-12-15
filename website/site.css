@@ -169,3 +169,10 @@ form.contact input:focus, form.contact textarea:focus, form.contact select:focus
   section.band { padding: 56px 0; }
 }
 .tile .d.note { color: var(--ink-2); font-weight: 500; }
+
+/* demo video */
+.video-frame { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); background: #0d1720; aspect-ratio: 16 / 9; }
+.video-frame video { width: 100%; height: 100%; display: block; }
+ol.chapters { padding-left: 1.3em; margin: 0; }
+ol.chapters li { margin: .55em 0; color: var(--ink-2); }
+ol.chapters li b { color: var(--ink); }
