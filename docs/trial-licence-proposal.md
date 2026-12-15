@@ -1,6 +1,6 @@
 # Trial period and licence codes: proposal
 
-Status: proposed 15/12/2026. The user chose the recommended answers (read-only, 7 days' grace, a built-in starting trial until 31/01/2027, the kill switch; presets 30/60/90 days). Built and tested on 15/12/2026 (tests/licencetest.js, 30 examples, and the browser with ?licence). Not yet published or tried in Excel. The signing key was made on 15/12/2026; the first code, L0001 (Developer, our own testing), is in docs/licences.md.
+Status: proposed 15/12/2026. The user chose the recommended answers (read-only, 7 days' grace, a built-in starting trial until 31/01/2027, the kill switch; presets 30/60/90 days). Built and tested on 15/12/2026 (tests/licencetest.js, 30 examples, and the browser with ?licence). Published live (version 2026-12-15 07:36) and confirmed in Excel by the user on 2026-12-15. The signing key was made on 15/12/2026; the first code, L0001 (Developer, our own testing), is in docs/licences.md.
 
 ## What we want
 
