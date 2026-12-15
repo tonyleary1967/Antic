@@ -467,3 +467,7 @@ table.data.adjusters tr.adj-group th { text-align: left; color: var(--muted); fo
 table.data.adjusters td.adj-cell .input-wrap { width: 96px; }
 table.data.adjusters td.adj-cell input { text-align: right; min-width: 0; }
 table.data.adjusters input::placeholder { color: var(--muted); opacity: .7; }
+
+/* Business parameters: live notes and a card-wide note */
+.param-row .param-note { color: var(--text); font-weight: 600; }
+.card .group-help { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }

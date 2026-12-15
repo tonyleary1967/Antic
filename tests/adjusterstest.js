@@ -1,4 +1,4 @@
-// Worked examples for the Adjusters split (Business parameters → Adjusters, Payroll settings, factoring as a default term)
+// Worked examples for the Adjusters split (Business parameters → Adjusters, Payroll settings; factoring stays a business parameter)
 const fs = require('fs'), vm = require('vm');
 const ROOT = require('path').resolve(__dirname, '..').replace(/\\/g, '/') + '/';
 const ctx = { document: { createElement: () => ({ classList: { add() {} }, setAttribute() {}, append() {}, addEventListener() {} }), createTextNode: () => ({}) }, window: {}, console, Date, Math, JSON, Map, Set, WeakMap, Object, Array, Number, String, isNaN, RegExp, Intl, Node: function () {} };
@@ -34,70 +34,37 @@ function cash(t, v) {
   for (const r of rows) if (r.Cash) { const k = r.SourceID + '|' + r.CashPeriod + '|' + r.Line + '|' + r.Balance; m[k] = +((m[k] || 0) + r.Cash).toFixed(4); }
   return JSON.stringify(Object.keys(m).sort().map(k => [k, m[k]]));
 }
-/** an in-memory store: tables and named values */
-function memStore(t, v) {
-  return {
-    t, v,
-    async loadTables(names) { return Object.fromEntries(names.map(n => [n, { rows: t[n].rows }])); },
-    async addRows(n, rows) { t[n].rows.push(...rows.map(r => Object.assign({}, r))); },
-    async deleteRows(n, key, ids) { t[n] = tb(t[n].rows.filter(r => !ids.includes(r[key]))); },
-    async updateRows(n, key, ups) { for (const u of ups) Object.assign(t[n].rows.find(r => r[key] === u.key), u.values); },
-    async writeValues(o) { Object.assign(v, o); }
-  };
-}
 const caseSet = (t, v, name) => T.caseValueSets(t.Cases, t.CaseValues, v).find(c => c.name === name).values;
 
 (async () => {
-  // 1. factoring moves to a default term with the same figures
-  const t0 = tables(), v0 = Object.assign({}, values);
-  const before = cash(t0, v0), beforeCase = cash(t0, caseSet(t0, v0, 'Slow factor'));
-  const plan = T.factoringMovePlan(v0, t0);
-  eq('plan: fee = 1 - 75% - 23%', plan.fee, 0.02);
-  eq('plan: one case value to carry', plan.caseRows.length, 1);
-  const t1 = JSON.parse(JSON.stringify(t0)), v1 = Object.assign({}, v0), st = memStore(t1, v1);
-  const r = await T.moveFactoringToTerm(st, v1, t1);
-  eq('new term id', r.termId, 'CT002');
-  eq('dashboard delivery now 0', v1.Factor_OnDelivery, 0);
-  eq('dashboard settlement now 0', v1.Factor_OnSettlement, 0);
-  const term = t1.CommercialTerms.rows.find(x => x.TermID === 'CT002');
-  eq('term name', term.Name, 'Factoring - 75% advance, 2% fee');
-  eq('term applies to', term.AppliesTo, 'Customer');
-  eq('term type', term.TermTypeID, 'TT09');
-  eq('default for all customers', JSON.stringify(t1.DefaultTerms.rows.map(d => [d.Relationship, d.TypeID, d.TermID])), JSON.stringify([['Customer', null, 'CT002']]));
-  eq('same cash after the move (base)', cash(t1, v1), before);
-  eq('factoring still happens (more than one cash date per order)', JSON.parse(before).filter(x => x[0].startsWith('O2|')).length > 1, true);
-  // 2. the case that changed factoring changes the term instead, with the same figures
-  eq('old case value removed', t1.CaseValues.rows.some(x => x.Parameter === 'Factor_OnDelivery'), false);
-  const cv = t1.CaseValues.rows.filter(x => x.CaseID === 'CS01').map(x => x.Parameter + '=' + x.Value).sort().join(', ');
-  eq('case now changes the term', cv, 'Term|CT002|Advance=0.5, Term|CT002|Fee=0.27');
-  eq('same cash after the move (case)', cash(t1, caseSet(t1, v1, 'Slow factor')), beforeCase);
-  eq('other case untouched', t1.CaseValues.rows.filter(x => x.CaseID === 'CS02').length, 1);
-  // 3. a customer's own factoring term still wins over the new default
+  // 1. factoring is a business parameter: every customer without its own Factoring term is factored
+  const t0 = tables(), base = cash(t0, values);
+  const o2 = JSON.parse(base).filter(x => x[0].startsWith('O2|'));
+  eq('business factoring: advance on invoice', o2.find(x => x[0].includes('|46447|'))[1], 750);
+  eq('business factoring: rest on settlement', o2.find(x => x[0].includes('|46508|'))[1], 230);
+  // 2. a customer's own Factoring term is the exception
   const own = tables({ EntityContracts: tb([{ EntityID: 'C001', TermID: 'CT001' }]) });
-  const ownBefore = cash(own, values);
-  const t3 = JSON.parse(JSON.stringify(own)), v3 = Object.assign({}, values);
-  await T.moveFactoringToTerm(memStore(t3, v3), v3, t3);
-  eq('own term still wins', cash(t3, v3), ownBefore);
-  // 4. a type default still wins over the all-customers default
-  const typed = tables({ DefaultTerms: tb([{ DefaultTermID: 'DT001', Relationship: 'Customer', TypeID: 'T01', TermID: 'CT001' }]) });
-  const typedBefore = cash(typed, values);
-  const t4 = JSON.parse(JSON.stringify(typed)), v4 = Object.assign({}, values);
-  await T.moveFactoringToTerm(memStore(t4, v4), v4, t4);
-  eq('type default still wins', cash(t4, v4), typedBefore);
-  // 5. an existing all-customers factoring default: nothing new, the old values are just cleared
-  const ex = tables({ DefaultTerms: tb([{ DefaultTermID: 'DT001', Relationship: 'Customer', TypeID: null, TermID: 'CT001' }]) });
-  const exBefore = cash(ex, values);
-  const t5 = JSON.parse(JSON.stringify(ex)), v5 = Object.assign({}, values);
-  const r5 = await T.moveFactoringToTerm(memStore(t5, v5), v5, t5);
-  eq('existing default: no new term', r5.termId, null);
-  eq('existing default: terms unchanged', t5.CommercialTerms.rows.length, 1);
-  eq('existing default: values cleared', v5.Factor_OnDelivery + v5.Factor_OnSettlement, 0);
-  eq('existing default: same cash', cash(t5, v5), exBefore);
-  // 6. nothing to move
-  eq('no factoring: no plan', T.factoringMovePlan({ Factor_OnDelivery: 0, Factor_OnSettlement: 0 }, tables()), null);
-  const over = T.factoringMovePlan({ Factor_OnDelivery: 0.8, Factor_OnSettlement: 0.3 }, tables());
-  eq('over 100%: flagged', over.over, true);
-  eq('over 100%: fee 0', over.fee, 0);
+  const ownCash = JSON.parse(cash(own, values));
+  eq('own term: C001 advance 60%', ownCash.find(x => x[0].startsWith('O1|46447|'))[1], 600);
+  eq('own term: C002 still on the facility', ownCash.find(x => x[0].startsWith('O2|46447|'))[1], 750);
+  const out = tables({ TermParameters: tb([{ TermParamID: 'TP0001', TermID: 'CT001', ParameterName: 'Advance', ParameterValue: 0, Unit: '%' }, { TermParamID: 'TP0002', TermID: 'CT001', ParameterName: 'Fee', ParameterValue: 0, Unit: '%' }]),
+    EntityContracts: tb([{ EntityID: 'C001', TermID: 'CT001' }]) });
+  const outCash = JSON.parse(cash(out, values));
+  eq('excluded customer: paid in full on settlement', outCash.filter(x => x[0].startsWith('O1|')).map(x => x[1]).join(','), '1000');
+  // 3. a case can change the business factoring
+  const caseCash = JSON.parse(cash(t0, caseSet(t0, values, 'Slow factor')));
+  eq('case: advance 50%', caseCash.find(x => x[0].startsWith('O2|46447|'))[1], 500);
+  eq('no factoring at 0 and 0', JSON.parse(cash(t0, Object.assign({}, values, { Factor_OnDelivery: 0, Factor_OnSettlement: 0 }))).filter(x => x[0].startsWith('O2|')).length, 1);
+  // 4. where it lives
+  const fg = T.PARAMETER_GROUPS.find(g => g.items.some(i => i.ref === 'Factor_OnDelivery'));
+  eq('factoring on Business parameters', !!fg && fg.items.map(i => i.ref).join(','), 'Factor_OnDelivery,Factor_OnSettlement');
+  const note = fg.items[1].note;
+  eq('fee note', note({ Factor_OnDelivery: 0.75, Factor_OnSettlement: 0.23 }), 'The factor’s fee is the rest: ' + T.formatPct(0.02, 2));
+  eq('fee note: none', note({ Factor_OnDelivery: 0, Factor_OnSettlement: 0 }), 'Not factored');
+  eq('fee note: over 100%', note({ Factor_OnDelivery: 0.8, Factor_OnSettlement: 0.3 }), 'These add up to more than 100%');
+  eq('factoring is a case parameter', ['Factor_OnDelivery', 'Factor_OnSettlement'].every(r => T.CASE_PARAMS.some(p => p.ref === r)), true);
+  eq('factoring is not a default term', T.DEFAULTABLE_KINDS.includes('Factoring'), false);
+  eq('one factoring term per customer', T.SINGLE_TERM_TYPES.includes('Factoring'), true);
 
   // 7. adjuster grid changes
   const adj = T.ADJUSTERS.filter(a => ['SP_Adjust', '_DebtorDelay'].includes(a.ref));
@@ -123,10 +90,9 @@ const caseSet = (t, v, name) => T.caseValueSets(t.Cases, t.CaseValues, v).find(c
   // 8. what moved where
   const bp = T.PARAMETER_GROUPS.flatMap(g => g.items.map(i => i.ref));
   eq('no adjuster left on Business parameters', T.ADJUSTERS.some(a => bp.includes(a.ref)), false);
-  eq('no NI or factoring on Business parameters', bp.some(r => /^_NI|^Factor_/.test(r)), false);
+  eq('no NI on Business parameters', bp.some(r => /^_NI/.test(r)), false);
   eq('NI on Payroll settings', T.PAYROLL_PARAMETER_GROUPS[0].items.map(i => i.ref).join(','), '_NILower,_NIUpper,_NIEmployer');
   eq('adjusters still in a case', T.ADJUSTERS.every(a => T.CASE_PARAMS.some(p => p.ref === a.ref && p.group === 'Adjusters')), true);
-  eq('factoring no longer a case parameter', T.CASE_PARAMS.some(p => /^Factor_/.test(p.ref)), false);
 
   // 9. roles: Adjusters takes the Parameter cases level for a role saved before it existed
   const access = { roles: [{ RoleID: 'RL09', Name: 'Planner' }, { RoleID: 'RL03' }], perms: [{ RoleID: 'RL09', Area: 'cases', Level: 'Edit' }, { RoleID: 'RL09', Area: 'parameters', Level: 'View' }] };
