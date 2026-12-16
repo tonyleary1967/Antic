@@ -79,6 +79,9 @@ if ($cfg.name -ne 'Antic') {
     $manifest = $manifest.Replace('<bt:String id="Group.Label" DefaultValue="Antic"/>', "<bt:String id=`"Group.Label`" DefaultValue=`"$($cfg.name)`"/>")
     $manifest = $manifest.Replace('<bt:String id="Open.Label" DefaultValue="Antic"/>', "<bt:String id=`"Open.Label`" DefaultValue=`"$($cfg.name)`"/>")
     $manifest = $manifest.Replace('DefaultValue="Antic is ready"', "DefaultValue=`"$($cfg.name) is ready`"")
+    # Its own ribbon control IDs too: with both add-ins installed, the same Group/Control/Taskpane IDs clash, and
+    # Excel showed the live button for a moment at start-up and then dropped it (16/12/2026).
+    foreach ($ctl in 'Group', 'Open', 'Taskpane') { $manifest = $manifest.Replace("`"Tacheter.$ctl`"", "`"AnticTest.$ctl`"").Replace(">Tacheter.$ctl<", ">AnticTest.$ctl<") }
 }
 [xml]$parsed = $manifest   # fails loudly if the XML is broken
 if ($parsed.OfficeApp.Id -ne $cfg.id) { throw 'The manifest ID was not set' }
