@@ -114,7 +114,8 @@
           {n: "Description",db: "description",type: "text"},
           {n: "Status",db: "status",type: "text"},
           {n: "Stocked",db: "stocked",type: "text"},
-          {n: "AccountID",db: "account_id",type: "text",ref: "Accounts"}
+          {n: "AccountID",db: "account_id",type: "text",ref: "Accounts"},
+          {n: "Code",db: "code",type: "text"}
         ],
         derived: ["Sources"] },
       { name: "ElementSources", db: "element_sources", sheet: "Product", key: "SourceID",

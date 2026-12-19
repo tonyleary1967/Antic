@@ -140,4 +140,15 @@ Steps 1–2 are useful on their own, with CSV or pasted tabs. Step 3 makes it pl
    - Add the marker as part of this work.
 
 ## Status
-Proposed 18/12/2026. Waiting for the user's answers and their wider description of the importer plans. Not built.
+Proposed 18/12/2026; answered and built the same day (see Build status below).
+
+## Decisions (user, 18/12/2026)
+The user chose every recommended answer: both formats; variant lines as full lists (differences worked out by Antic, "differences only" as an option); first-time set-up and round trips (BOMs and price breaks of products and sources in the file are replaced); an optional Element Code, matched first; a 2% tolerance; parent elements a variant doesn't use flagged.
+
+**Changed in the build (decision 6):** the Products screen already treats a variant's own line with Qty 0 as "leave the parent's out", so a full list that leaves out a parent element stores a 0 line, and the check says so. The cost is then right with no new marker.
+
+## Build status (18/12/2026)
+Steps 1, 2 and 4 are built; step 3 as Import sheets in the workbook rather than a downloaded file. Tested in Node (`tests/structureimporttest.js`, 76 examples; all 21 sets pass) and in the browser on the demo: export then read back = 212 records, no change; a price change, a new variant with a full list, a bad line, import and undo; a flat sheet; a real .xlsx file. Published live as version 2026-12-18 09:07 (once uploaded); the user confirmed it in Excel on 19/12/2026 (live version 2026-12-19 04:01).
+- **Engine:** `addin/src/js/import-structure.js`. **Screen:** `addin/src/js/screens/import-structure.js`, inside the Import screen.
+- **Element Code:** Elements[Code], added by `ensureColumns` (Import and the Products screen); `shared/schema.js` and migration `002_element_code.sql`. Not yet in the Excel template.
+- **Not done:** a downloadable .xlsx template (the online version will need one); new suppliers' payment days count as 0 in the preview until saved.
